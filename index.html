@@ -1024,7 +1024,9 @@ function guideTick(dt){const el=$('#guide'),ring=$('#gRing');if(!el||!ring)retur
   if(!guideOn()||!$('#modal').hidden||!$('#shop').hidden||sheetOn||!$('#start').hidden||BUILD||PZO){hide();return}
   S.gx=S.gx&&typeof S.gx==='object'?S.gx:{};let html='',tgt=null,dim=false;gOkId='';
   const x=GX.find(e=>!S.gx[e[0]]&&e[1]());
+  const pzw=!x&&!S.gx.pz&&STAGES.find(a=>TK[a]&&TK[a].t<15);
   if(x){html=x[3];tgt=x[2]();gOkId=x[0];if(x[0]==='flow'){S.tips=S.tips||{};S.tips.hb=1}}
+  else if(pzw){gKey='pz';if(view===pzw)html='A <b>packing puzzle</b> waits here. Tap the pile, then drag every piece into place: cash and +50% speed. Skipping is free.';else{html='A <b>packing puzzle</b> is ready in the '+STN[pzw].toLowerCase()+'. Tap '+AREA_TAG[pzw]+'.';tgt=tabEl(pzw)}}
   else{const st=guideStep();if(st){if(st.k!==gKey){gKey=st.k;gShowT=7;gActT=0}
       if(st.act){gActT+=dt;html=GD[st.k];tgt=st.el||null;dim=!!tgt&&gActT<4}
       else if(gShowT>0)html=GD[st.k]+(st.c!=null?' It costs '+fmt(st.c)+'.':'')}
@@ -1212,7 +1214,7 @@ const tkReady=st=>st==='desk'?R.length>0&&S.tut>=2:lvl(st)>0&&robotsOn(st)>0;
 const tkGap=()=>(75+Math.random()*60)/(perk('busy')?1.33:1);// puzzles take longer than the old one-gesture tasks, so they come less often and pay more
 const vib=ms=>{try{if(navigator.vibrate&&!RM.matches)navigator.vibrate(ms)}catch(e){}};
 function tkSpawn(st){if(!STAGES.includes(st))return;TK[st]={kind:'pz',t:0,pz:null};
-  if(view===st)SFX.hint();tip('tk','Packing puzzle (red dot): fit the pieces for cash and +50% speed for 20 s. Skipping is free.',6)}
+  if(view===st)SFX.hint();if(!guideOn())tip('tk','Packing puzzle (red dot): fit the pieces for cash and +50% speed for 20 s. Skipping is free.',6)}
 function tkPay(st,secs,x,y,mult){const sp=(st==='pallet'&&specIs('bulk'))||(st==='truck'&&specIs('highway'))||(st==='port'&&specIs('port'))?2:1,g=Math.round(Math.max(secs*S.rate,secs*.5*CM())*(mult||1)*sp);
   if(g>0){S.money+=g;S.life=(S.life||0)+g;pop(x,y,'+'+fmt(g)+(sp>1?' ×2 city':''),TH.acc,30)}}
 function tkBoost(st){S.sb=S.sb||{};S.sb[st]=Date.now()+20e3}
@@ -1279,7 +1281,7 @@ function pzMake(st){const d=PZ[st],[C,R]=d.size(cityN()),target=Math.round(C*R/2
 let PZO=null;// the open puzzle's view: {st, pz, cs, bx, by, area}
 const pzEl=()=>$('#pz');
 function pzFits(z,q,x,y,w,h){if(x<0||y<0||x+w>z.C||y+h>z.R)return false;for(const o of z.ps)if(o!==q&&o.x!=null&&x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h)return false;return true}
-function pzOpen(st){const k=TK[st];if(!k)return;if(!k.pz)k.pz=pzMake(st);sheetOpen&&sheetOpen(false);const el=pzEl(),z=k.pz,d=PZ[st];
+function pzOpen(st){const k=TK[st];if(!k)return;S.gx=S.gx||{};S.gx.pz=1;if(!k.pz)k.pz=pzMake(st);sheetOpen&&sheetOpen(false);const el=pzEl(),z=k.pz,d=PZ[st];
   el.className='on pz-'+st;el.innerHTML='<div class="pzc" role="dialog" aria-label="'+d.n+'"><div class="pzh"><b>'+d.n+'</b><button id="pzX">Later</button></div><p class="pzs">'+d.how+'</p><div class="pza" id="pzA"><div class="pzb" id="pzB"></div></div><div class="pzf"><span class="pzr">Cash and +50% speed here'+(z.hint?'':' · bonus without a hint')+'</span><button id="pzH">Hint</button></div><div class="pzok" id="pzOk"></div></div>';
   PZO={st,pz:z};pzLayout();$('#pzX').addEventListener('click',pzClose);$('#pzH').addEventListener('click',pzHint);SFX.tick&&SFX.tick()}
 function pzClose(){const el=pzEl();if(el){el.className='';el.innerHTML=''}PZO=null}
@@ -1732,7 +1734,7 @@ function repairSave(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),num
   if(S.daily!=null&&(!obj(S.daily)||!Array.isArray(S.daily.tasks)||!S.daily.tasks.every(t=>obj(t)&&TASKS.some(x=>x.id===t.id))))delete S.daily;
   if(S.ev!=null){if(!obj(S.ev))delete S.ev;else{S.ev.r=num(S.ev.r,0);S.ev.c=num(S.ev.c,0)}}
   if(S.ads!=null&&!obj(S.ads))delete S.ads;if(S.cc!=null&&(!obj(S.cc)||!obj(S.cc.p)||!obj(S.cc.c)))delete S.cc;if(S.cc){for(const k in S.cc.p)S.cc.p[k]=Math.max(0,Math.floor(num(S.cc.p[k],0)));for(const k in S.cc.c)if(S.cc.c[k])S.cc.c[k]=1;else delete S.cc.c[k]}if(S.fb!=null&&(!obj(S.fb)||(S.fb.r!=null&&!obj(S.fb.r))||(S.fb.buy!=null&&!obj(S.fb.buy))))delete S.fb;if(S.vt!=null&&!obj(S.vt))delete S.vt;else if(S.vt)for(const k in S.vt)S.vt[k]=num(S.vt[k],0);S.shopN=Math.max(0,num(S.shopN,0));if(S.wip!=null&&!obj(S.wip))delete S.wip;if(S.iap&&S.iap.pass&&S.passUntil==null)S.passUntil=Date.now()+30*864e5;if(S.passUntil!=null)S.passUntil=num(S.passUntil,0);S.lm=Math.max(0,Math.min(3,Math.floor(num(S.lm,0))));if(S.freeGot!=null&&!obj(S.freeGot))delete S.freeGot;if(S.pendAway!=null)S.pendAway=Math.min(30*86400,Math.max(0,num(S.pendAway,0)));if(S.theme!=null&&!STORE.some(x=>x.id===S.theme))S.theme=null}
-const VERSION='2026-12-11j';
+const VERSION='2026-12-11k';
 function whatsNew(){if(TEST||S.seenVer===VERSION)return;if(S.tut<2||!$('#modal').hidden){setTimeout(whatsNew,3000);return}S.seenVer=VERSION;save();
   modal('What’s new','<ul style="margin:0 0 8px 18px;padding:0;text-align:left;line-height:1.45">'+
     '<li>Calmer: the slowest area is marked in amber and says how much it keeps up and what to hire next.</li>'+

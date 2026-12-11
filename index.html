@@ -485,7 +485,7 @@ let toastT=0;let tipQ=[],tipGap=20;function tip(id,t,secs){S.tips=S.tips&&typeof
 let toastQ=[],toastShown=0,lastTap=0;addEventListener('pointerdown',()=>{lastTap=performance.now()},true);
 function toast(m,sec,hi){const now=performance.now(),inShop=!$('#shop').hidden&&now-lastTap>500;
   if(hi&&!inShop){showToast(m,sec);return}
-  if(inShop||$('#guide').classList.contains('on')||(toastT>0&&now-toastShown<1200)){if(!toastQ.some(q=>q[0]===m)&&toastQ.length<3)toastQ.push([m,sec]);return}showToast(m,sec)}
+  if(inShop||$('#guide').classList.contains('on')||(toastT>0&&now-toastShown<2500)){if(!toastQ.some(q=>q[0]===m)&&toastQ.length<3)toastQ.push([m,sec]);return}showToast(m,sec)}
 function showToast(m,sec){const t=$('#toast'),gc=$('#guide');t.style.top=!$('#shop').hidden?'':gc&&gc.classList.contains('on')&&gKey!=='map'?(gc.offsetTop+gc.offsetHeight+6)+'px':$('.views').offsetTop+'px';t.textContent=m;t.classList.add('on');toastT=sec||3;toastShown=performance.now()}
 const iap=id=>!!(S.iap&&S.iap[id])&&(id!=='pass'||S.passUntil==null||S.passUntil>Date.now());
 const owns=id=>{const it=STORE.find(x=>x.id===id);return iap(id)||!!(it&&it.free&&it.free())};
@@ -1030,7 +1030,7 @@ function guideStep(){const g=goal();
   const id=g.id;if(!id)return null;const u=UPS.find(x=>x.id===id),k=id==='robot'&&lvl('robot')>0?'robot3':id;if(!u||!GD[k])return null;
   const act=S.money>=g.c,on=STAGES.includes(id)?view===id:dockPicks(view).includes(id);
   return{k,el:on?tileEl(id):tabEl(STAGES.includes(id)?id:u.st),act,c:g.c}}
-let gKey='',gShowT=0,gActT=0,gHtml='',gOkId='';
+let gKey='',gShowT=0,gActT=0,gHtml='',gOkId='',gLast={h:'',k:'',t:0};
 function guideTick(dt){const el=$('#guide'),ring=$('#gRing');if(!el||!ring)return;
   const hide=()=>{el.classList.remove('on');ring.classList.remove('on','dim')};
   if(!guideOn()||!$('#modal').hidden||!$('#shop').hidden||sheetOn||!$('#start').hidden||BUILD||PZO){hide();return}
@@ -1040,11 +1040,14 @@ function guideTick(dt){const el=$('#guide'),ring=$('#gRing');if(!el||!ring)retur
   if(x){html=x[3];tgt=x[2]();gOkId=x[0];if(x[0]==='flow'){S.tips=S.tips||{};S.tips.hb=1}}
   else if(pzw){gKey='pz';if(view===pzw)html='Tap the pile, then drag the pieces in. Skipping is free.';else{html='A <b>puzzle</b> is ready. Tap '+AREA_TAG[pzw]+'.';tgt=tabEl(pzw)}}
   else{const st=guideStep();if(st){if(st.k!==gKey){gKey=st.k;gShowT=7;gActT=0}
-      S.gs=S.gs&&typeof S.gs==='object'?S.gs:{};const fresh=st.k==='map'||st.k==='pack'||(S.gs[st.k]||0)<8;// AI panel v101: the same line kept coming back
-      if(st.act){gActT+=dt;tgt=st.el||null;if(fresh){html=GD[st.k];S.gs[st.k]=(S.gs[st.k]||0)+dt;dim=!!tgt&&gActT<4}}
-      else if(gShowT>0&&fresh){html=GD[st.k]+(st.c!=null?' Costs '+fmt(st.c)+'.':'');S.gs[st.k]=(S.gs[st.k]||0)+dt}}
+      // each line shows once (AI panel v101); the early "not yet" showing and the "do it now" card each get their own time
+      S.ga=S.ga&&typeof S.ga==='object'?S.ga:{};S.gp=S.gp&&typeof S.gp==='object'?S.gp:{};const always=st.k==='map'||st.k==='pack';
+      if(st.act){gActT+=dt;tgt=st.el||null;if(always||(S.ga[st.k]||0)<10){html=GD[st.k];S.ga[st.k]=(S.ga[st.k]||0)+dt;dim=!!tgt&&gActT<4}}
+      else if(gShowT>0&&(always||(S.gp[st.k]||0)<7)){html=GD[st.k]+(st.c!=null?' Costs '+fmt(st.c)+'.':'');S.gp[st.k]=(S.gp[st.k]||0)+dt}}
     else gKey=''}
   gShowT-=dt;
+  if(html){if(html!==gLast.h)gLast={h:html,k:gKey,t:0};gLast.t+=dt}
+  else if(gLast.h&&gLast.k===gKey&&gLast.t<5){gLast.t+=dt;html=gLast.h}
   if(!html&&!tgt){hide();return}
   if(html){if(html!==gHtml){gHtml=html;$('#gTxt').innerHTML=html}
     $('#gOk').hidden=!gOkId;el.classList.add('on');const sg=$('.stage');el.style.top=(!gOkId&&gKey==='map'?sg.offsetTop+sg.offsetHeight-el.offsetHeight-8:sg.offsetTop+8)+'px'}
@@ -1329,7 +1332,7 @@ function pzHint(){const o=PZO;if(!o||o.pz.done)return;const z=o.pz,q=z.ps.find(q
   q.w=q.sw;q.h=q.sh;q.x=q.sx;q.y=q.sy;z.hint++;const r=$('#pz .pzr');if(r)r.textContent='Cash and +50% speed here';SFX.hint&&SFX.hint();pzLayout();pzCheck()}
 function pzCheck(){const o=PZO;if(!o)return;const z=o.pz;if(z.done)return;if(z.ps.reduce((a,q)=>a+(q.x!=null?q.w*q.h:0),0)<z.C*z.R)return;z.done=1;
   const mult=z.hint?1:1.5,g=pzDone(o.st,mult),ok=$('#pzOk');if(ok){ok.innerHTML='<b>'+(o.st==='pallet'?'Stacked!':'Loaded!')+'</b><span>+'+fmt(g)+(mult>1?' · no-hint bonus':'')+' · +50% speed for 20 s</span>';ok.classList.add('on')}
-  pzEl().classList.add('won');setTimeout(()=>{if(PZO&&PZO.pz===z)pzClose()},RM.matches?900:1500)}
+  pzEl().classList.add('won');setTimeout(()=>{if(PZO&&PZO.pz===z)pzClose()},2400)}
 // pays and boosts; shared by the panel and the self-test's simulated players
 function pzDone(st,mult){const a=pzAnchor(st),x=st==='pallet'?a.x:a.x+ROW2.x,y=st==='pallet'?a.y:a.y+ROW2.y,m0=S.money;
   tkStreak=gT-tkLast<60?Math.min(5,tkStreak+1):0;tkLast=gT;
@@ -1729,7 +1732,7 @@ let dispM=0,dispTxt='';
 function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){S.played=(S.played||0)+dt;if(!S.fbAsk&&!S.fb&&!TEST&&S.played>=1800){S.fbAsk=1;toast('Thanks for playing 30 minutes! Quick feedback takes 2 minutes: Shop > Upgrades > Testing tools.',6)}S.vt=S.vt||{};S.vt[view]=(S.vt[view]||0)+dt}if(speed!==1)S.usedSpeed=1;guideTick(dt);document.body.classList.toggle('focus',!!PZO||$('#guide').classList.contains('on'));
   if(W>0&&H>0){updCam(dt);update(dt*speed);draw(dt)}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}
-  if(toastQ.length&&$('#shop').hidden&&!$('#guide').classList.contains('on')&&(toastT<=0||performance.now()-toastShown>1200)){const[m,sec]=toastQ.shift();showToast(m,sec)}
+  if(toastQ.length&&$('#shop').hidden&&!$('#guide').classList.contains('on')&&(toastT<=0||performance.now()-toastShown>2500)){const[m,sec]=toastQ.shift();showToast(m,sec)}
   {const d=S.money-dispM;dispM=d<0||Math.abs(d)<1||RM.matches?S.money:dispM+d*Math.min(1,dt*6);const t=fmt(dispM);if(t!==dispTxt){dispTxt=t;$('#money').textContent=t}}
   uiT-=dt;if(uiT<=0){uiT=.25;$('#rate').textContent=frenzy()?'FRENZY ×5 for '+Math.ceil((S.frenzyUntil-Date.now())/1e3)+'s':S.rate>.05?'Robots: '+fmt(S.rate*60*tempMult())+'/min'+((S.rep||0)>0&&Date.now()-(S.arrT||0)<90e3?' · +'+Math.round(S.rep*REPX*100)+'% kept':' ⓘ'):R.length?'Robots warming up':'Pack orders to earn';
     {const pc=claimPct(),n=claimCounts().all,sb=$('#shopBtn');sb.classList.toggle('gain',pc>0);sb.classList.toggle('claim',pc>0);if(pc)sb.dataset.n='+'+pc+'%';else if(n)sb.dataset.n=n;else delete sb.dataset.n}$('#shopBtn').classList.toggle('hot',claimable()||UPS.some(u=>u.max>0&&!isMaxed(u)&&!(u.req&&!lvl(u.req))&&S.money>=cost(u)));
@@ -1764,7 +1767,7 @@ function repairSave(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),num
   if(S.daily!=null&&(!obj(S.daily)||!Array.isArray(S.daily.tasks)||!S.daily.tasks.every(t=>obj(t)&&TASKS.some(x=>x.id===t.id))))delete S.daily;
   if(S.ev!=null){if(!obj(S.ev))delete S.ev;else{S.ev.r=num(S.ev.r,0);S.ev.c=num(S.ev.c,0)}}
   if(S.ads!=null&&!obj(S.ads))delete S.ads;if(S.cc!=null&&(!obj(S.cc)||!obj(S.cc.p)||!obj(S.cc.c)))delete S.cc;if(S.cc){for(const k in S.cc.p)S.cc.p[k]=Math.max(0,Math.floor(num(S.cc.p[k],0)));for(const k in S.cc.c)if(S.cc.c[k])S.cc.c[k]=1;else delete S.cc.c[k]}if(S.fb!=null&&(!obj(S.fb)||(S.fb.r!=null&&!obj(S.fb.r))||(S.fb.buy!=null&&!obj(S.fb.buy))))delete S.fb;if(S.vt!=null&&!obj(S.vt))delete S.vt;else if(S.vt)for(const k in S.vt)S.vt[k]=num(S.vt[k],0);S.shopN=Math.max(0,num(S.shopN,0));if(S.wip!=null&&!obj(S.wip))delete S.wip;if(S.iap&&S.iap.pass&&S.passUntil==null)S.passUntil=Date.now()+30*864e5;if(S.passUntil!=null)S.passUntil=num(S.passUntil,0);S.lm=Math.max(0,Math.min(3,Math.floor(num(S.lm,0))));if(S.freeGot!=null&&!obj(S.freeGot))delete S.freeGot;if(S.pendAway!=null)S.pendAway=Math.min(30*86400,Math.max(0,num(S.pendAway,0)));if(S.theme!=null&&!STORE.some(x=>x.id===S.theme))S.theme=null}
-const VERSION='2026-12-11p';
+const VERSION='2026-12-11q';
 function whatsNew(){if(TEST||S.seenVer===VERSION)return;if(S.tut<2||!$('#modal').hidden){setTimeout(whatsNew,3000);return}S.seenVer=VERSION;save();
   modal('What’s new','<ul style="margin:0 0 8px 18px;padding:0;text-align:left;line-height:1.45">'+
     '<li>Calmer: the slowest area is marked in amber and says how much it keeps up and what to hire next.</li>'+

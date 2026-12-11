@@ -758,7 +758,7 @@ function updRobots(dt){R.forEach((r,i)=>{
   r.t+=dt;
   if(r.st==='pack'&&r.t>=itemT(r)){r.t=0;r.step++;if(view==='desk')SFX.tick();if(r.step>=r.plan.steps.length)r.st='seal'}
   else if(r.st==='seal'&&r.t>=.5){const u=robotsOn('desk')/Math.max(1,R.length)*msMult('desk')*spdMult('desk')*stBoost('desk'),v=r.plan.pay*CM()*mktM();deskBox(u,v);
-    if(!lvl('pallet')){earn(u*v,RX(i)+64,36,true);emitBox(r.plan.box,RX(i)+64,100)}r.st='idle'}})}
+    if(!lvl('pallet')){earn(u*v*payX('desk'),RX(i)+64,36,true);emitBox(r.plan.box,RX(i)+64,100)}r.st='idle'}})}
 
 // conveyors carry every sealed box toward the pallet bay (or the courier while it is locked)
 function plen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
@@ -783,8 +783,12 @@ const CHAIN={pallet:{per:12,up:()=>1.5*(1+.2*lvl('tallpal'))*(lvl('dstack')?1.2:
   truck:{per:8,up:()=>1.5*(1+.2*lvl('longtruck'))*(lvl('fridge')?1.2:1)*(lvl('convoy')?1.25:1),rate:.0135,inU:'pallets',outU:'trucks',one:'truck',bot:'forklift',col:TH.acc},
   port:{per:6,up:()=>1.5*(1+.2*lvl('shipval'))*(lvl('bigship')?1.25:1),rate:.0015,inU:'containers',outU:'ships',one:'ship',bot:'crane',col:'#4ECDC4'}};
 const DESK_RATE=.2,MILESTONES=[10,25,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150],MSX=[2,2,2,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12];// owner 2026-12-10: fill the 50-100 stretch so late cities keep a steady beat
-const msReached=n=>MILESTONES.filter(m=>n>=m).length,msX=n=>MILESTONES.reduce((p,m,i)=>n>=m?p*MSX[i]:p,1),msMult=st=>msX(lvl(ROB[st])),
-  msGain=m=>{const x=MSX[MILESTONES.indexOf(m)];return x>=2?'2× speed':'+'+Math.round((x-1)*100)+'% speed'},
+const msReached=n=>MILESTONES.filter(m=>n>=m).length,msX=n=>MILESTONES.reduce((p,m,i)=>n>=m?p*MSX[i]:p,1),
+  BIGMS=MILESTONES.filter((m,i)=>MSX[i]>=2),msPick=(st,m)=>((S.mp||{})[st+'@'+m])||'speed',
+  msXs=(st,n)=>MILESTONES.reduce((p,m,i)=>n>=m?p*(MSX[i]>=2&&msPick(st,m)==='pay'?1:MSX[i]):p,1),
+  payXn=(st,n)=>BIGMS.reduce((p,m)=>n>=m&&msPick(st,m)==='pay'?p*2:p,1),payX=st=>payXn(st,lvl(ROB[st])),
+  msMult=st=>msXs(st,lvl(ROB[st])),
+  msGain=m=>{const x=MSX[MILESTONES.indexOf(m)];return x>=2?'2× speed or pay':'+'+Math.round((x-1)*100)+'% speed'},
   msShort=m=>{const x=MSX[MILESTONES.indexOf(m)];return x>=2?'2×':'+'+Math.round((x-1)*100)+'%'};
 const robotsOn=st=>lvl(ROB[st])+(st==='desk'&&renting()?1:0);
 const stBoost=st=>Date.now()<((S.sb||{})[st]||0)?1.5:1;
@@ -799,7 +803,7 @@ function chIn(st,units,vpu){if(!(units>0)||!(vpu>=0))return;const q=S.ch.q[st];q
 const stagePos=st=>st==='pallet'?{x:730,y:420}:st==='truck'?{x:1310+ROW2.x,y:420+ROW2.y}:{x:1770+ROW2.x,y:470+ROW2.y};
 function stageDone(st,v){STC[st]=(STC[st]||0)+1;const nx=NEXT[st];stat(CHAIN[st].outU);task(CHAIN[st].outU);if(st==='pallet'&&S.stat&&S.stat.pallets===1)offerStarter();if(stnN(st)===1&&CANIM.filter(a=>a.st===st).length<2)CANIM.push({st,t:0});if(CANIM.length>12)CANIM.shift();
   if(st==='pallet')for(const b of PSLOT)b.fall=1;
-  const m=v-v/CHAIN[st].up();PACC[st]=(PACC[st]||0)+earn(m,null,null,true);// pays what this stage added; the pop is combined below
+  const m=(v-v/CHAIN[st].up())*payX(st);PACC[st]=(PACC[st]||0)+earn(m,null,null,true);// pays what this stage added; the pop is combined below
   if(nx&&lvl(nx))chIn(nx,1,v)}
 // desk robots and their crews hand boxes to the chain here (the conveyor delivers them to the pallet bay)
 function deskBox(units,vpu){const k=cst('desk');if(!lvl('pallet'))k.wA+=units;k.avgV=k.avgV?k.avgV*.9+vpu*.1:vpu}
@@ -818,7 +822,7 @@ const STATN=[25,50,100],stnN=st=>1+STATN.filter(m=>lvl(ROB[st])>=m).length,STC={
 const stFill=(st,i,N)=>{const U=STC[st]+S.ch.p[st].n/CHAIN[st].per;return((((U-i)%N)+N)%N)/N};// station i fills once every N units
 const bAnim=(st,i)=>{const b=BUILT[st+i];if(b==null)return 1;const e=clamp((performance.now()-b)/700,0,1);return RM.matches?1:.3+.7*(1-Math.pow(1-e,3))*(1+.12*Math.sin(e*Math.PI))};
 function chainTick(dt){const ch=S.ch;popStages(dt);
-  if(lvl('pallet')&&knownTypes().length){const r=deskRate()*dt;if(r>0){const v=boxV();chIn('pallet',r,v);looseAcc+=r*v;cst('desk').wA+=r}
+  if(lvl('pallet')&&knownTypes().length){const r=deskRate()*dt;if(r>0){const v=boxV();chIn('pallet',r,v);looseAcc+=r*v*payX('desk');cst('desk').wA+=r}
     // the belt shows the stream: more boxes as production grows (up to 2.5 a second on screen)
     visT+=Math.min(2.5,deskRate())*dt;while(visT>=1){visT--;if(CONV.length<40)emitBox(['S','M','L'][Math.floor(Math.random()*3)],RX(Math.floor(Math.random()*Math.max(1,R.length)))+64,100)}}
   for(const st of STAGES){if(!lvl(st))continue;const c=CHAIN[st],q=ch.q[st],p=ch.p[st],k=cst(st),cap=stageCap(st);
@@ -831,9 +835,9 @@ function chainTick(dt){const ch=S.ch;popStages(dt);
     for(const st of ['desk',...STAGES]){const k=cst(st),a=.25;k.inR=k.inR*(1-a)+k.inA/looseT*a;k.wR=k.wR*(1-a)+k.wA/looseT*a;k.lR=k.lR*(1-a)+k.lA/looseT*a;k.inA=k.wA=k.lA=0}looseT=0}
   for(let i=CANIM.length-1;i>=0;i--){CANIM[i].t+=dt;if(CANIM[i].t>2)CANIM.splice(i,1)}for(let i=HIRES.length-1;i>=0;i--){HIRES[i].t+=dt;if(HIRES[i].t>.6)HIRES.splice(i,1)}}
 // steady-state income per second for given robot counts (no temporary boosts): used by Best next and the balance check
-function chainIncome(o,parts){o=o||{};if(!knownTypes().length)return 0;const cnt=st=>o[st]!=null?o[st]:robotsOn(st),cap=st=>cnt(st)*(st==='desk'?DESK_RATE:CHAIN[st].rate)*msX(cnt(st))*spdMult(st);
-  let f=cap('desk'),v=boxV(),inc=f*v;if(parts)parts.desk=inc;// boxes pay as they are made
-  for(const st of STAGES){if(!lvl(st))break;const c=CHAIN[st],pr=Math.min(f,cap(st)),out=pr/c.per,vo=v*c.per*c.up(),add=out*(vo-v*c.per);inc+=add;if(parts)parts[st]=add;f=out;v=vo}// each stage adds its share
+function chainIncome(o,parts){o=o||{};if(!knownTypes().length)return 0;const cnt=st=>o[st]!=null?o[st]:robotsOn(st),cap=st=>cnt(st)*(st==='desk'?DESK_RATE:CHAIN[st].rate)*msXs(st,cnt(st))*spdMult(st);
+  let f=cap('desk'),v=boxV(),inc=f*v*payXn('desk',cnt('desk'));if(parts)parts.desk=inc;// boxes pay as they are made
+  for(const st of STAGES){if(!lvl(st))break;const c=CHAIN[st],pr=Math.min(f,cap(st)),out=pr/c.per,vo=v*c.per*c.up(),add=out*(vo-v*c.per)*payXn(st,cnt(st));inc+=add;if(parts)parts[st]=add;f=out;v=vo}// each stage adds its share
   return inc}
 // what each area earns per minute (owner 2026-12-10): the same terms as chainIncome, so the four add up to the robot income
 function areaRate(st){const parts={};chainIncome(null,parts);return (parts[st]||0)*permX()*60}
@@ -1059,7 +1063,7 @@ function ctxUpd(){const st=view;let t='',s2='';
   else if(TK[st])[t,s2]=TKTXT[st];
   else{const x=flows()[st],c=CHAIN[st],n=robotsOn(st);
     if(NEWAREA[st]!=null&&gT-NEWAREA[st]<60){t='Just opened';s2='Hire '+c.bot+'s below to fill it'}
-    else if(hbShown()===st&&x){const pct=Math.max(1,Math.floor(x.cap/x.in*100)),m=MILESTONES.find(v=>n<v),capAt=k=>k*c.rate*msX(k)*spdMult(st)*odX()*stBoost(st);t='Keeps up '+pct+'% · the slowest area';
+    else if(hbShown()===st&&x){const pct=Math.max(1,Math.floor(x.cap/x.in*100)),m=MILESTONES.find(v=>n<v),capAt=k=>k*c.rate*msXs(st,k)*spdMult(st)*odX()*stBoost(st);t='Keeps up '+pct+'% · the slowest area';
       s2=m?(m-n)+' more '+c.bot+(m-n>1?'s':'')+' → keeps up '+Math.min(100,Math.floor(capAt(m)/x.in*100))+'%':'Speed upgrades help it catch up'}
     else if(x&&x.in<x.cap*.75){t='Waiting for '+c.inU;s2='The '+STN[PREV[st]].toLowerCase()+' is slower'}
     else{t='✓ Keeping up';s2=n+' '+c.bot+(n===1?'':'s')+' working'}}
@@ -1094,7 +1098,7 @@ if(RM.matches||document.hidden){bumpMoney();return}const r=cv.getBoundingClientR
   for(let i=0;i<Math.min(n,12);i++){const c=document.createElement('div');c.className='coin';document.body.appendChild(c);const dx=(Math.random()-.5)*70,dy=-30-Math.random()*50,d=520+i*45;
     const a=c.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`},{transform:`translate(${x0+dx}px,${y0+dy}px) scale(1.1)`,offset:.3},{transform:`translate(${x1}px,${y1}px) scale(.7)`}],{duration:d,easing:'cubic-bezier(.45,0,.7,1)'});
     a.onfinish=()=>{c.remove();if(i===0||i===Math.min(n,12)-1){bumpMoney();if(i===0)tone(1320+Math.random()*80,.05,'triangle',.05)}}}}
-function crewNeed(st){const prev={pallet:null,truck:'pallet',port:'truck'}[st],f=prev?(flows()[prev]||{out:0}).out:deskRate(),r=CHAIN[st].rate*spdMult(st);let n=1;while(n<100&&n*r*msX(n)<f)n++;return n}
+function crewNeed(st){const prev={pallet:null,truck:'pallet',port:'truck'}[st],f=prev?(flows()[prev]||{out:0}).out:deskRate(),r=CHAIN[st].rate*spdMult(st);let n=1;while(n<100&&n*r*msXs(st,n)<f)n++;return n}
 // opening a stage comes with the crew it needs to keep up, and its price includes that crew (opening never lowers income)
 const crewCost=st=>{const u=UPS.find(x=>x.id===ROB[st]),n=crewNeed(st);let c=0;for(let k=lvl(u.id);k<n;k++)c+=Math.round(u.base*Math.pow(u.g,k)*CM());return c};
 function openStage(st){S.up[ROB[st]]=Math.max(lvl(ROB[st]),1)}
@@ -1577,8 +1581,8 @@ $('#goal').addEventListener('click',goalShow);$('#sheetDim').addEventListener('c
 // Reputation is +10% income per point. Active player: about 25 min, then each city longer (about 1.5 h by city 5,
 // 2-4 h after); casual players and offline earnings spread this over days.
 const REPX=.1;// income per Reputation point
-const MOVE_EARLY=8,MOVE_LATE=5,MOVE_KNEE=4;// late x5 since v87 (was 4.6): cheaper crews for the 1-robot start sped up cities 6+
-const moveAt=()=>{const c=cityN();return Math.round(1.5e10*Math.pow(MOVE_EARLY,Math.min(c,MOVE_KNEE))*Math.pow(MOVE_LATE,Math.max(0,c-MOVE_KNEE)))};
+const MOVE_EARLY=8,MOVE_LATE=5,MOVE_KNEE=4,MOVE_BUMP=1.04;// late x5 since v87 (was 4.6): cheaper crews for the 1-robot start sped up cities 6+; v105: milestone picks (the better bonus) made the active player about 1 min faster to city 6, so moves from city 6 on cost 4% more (flat, so later cities don't stretch)
+const moveAt=()=>{const c=cityN();return Math.round(1.5e10*Math.pow(MOVE_EARLY,Math.min(c,MOVE_KNEE))*Math.pow(MOVE_LATE,Math.max(0,c-MOVE_KNEE))*(c>MOVE_KNEE?MOVE_BUMP:1))};
 const repGain=()=>Math.max(0,Math.floor(3*Math.sqrt((S.life||0)/moveAt())));
 function confirmMove(){if((S.life||0)<moveAt()||!lvl('truck'))return;const g=repGain();
   const nx=cityN()+1,fresh=ORDERS.filter(o=>(o.c||0)===nx).map(o=>o.n),sp=specAt(nx);
@@ -1686,9 +1690,21 @@ function buyAll(){let n=0,spent=0;bulkQuiet=true;
     if(!c)break;const m=S.money;buy(c.id);if(S.money>=m)break;spent+=m-S.money;n++}}finally{bulkQuiet=false}
   refreshShop();updBar();updGoal();save();
   if(n){SFX.cash();toast('Bought '+n+' upgrade'+(n>1?'s':'')+' for '+fmt(spent)+'.')}else toast('Nothing more to buy right now (the goal bar’s next purchase is kept in reserve).')}
+
+// ---------- milestone picks (owner 2026-12-11, after the AI panel: late in a city there were no real choices)
+const msQ=[];
+function msIncWith(st,m,p){const k=st+'@'+m,S0=Object.assign({},S.mp||{});S.mp=Object.assign({},S0,{[k]:p});const v=chainIncome()*incomeMult()/tempMult()*60;S.mp=S0;return v}
+function msSet(st,m,p,nm){S.mp=Object.assign({},S.mp||{},{[st+'@'+m]:p});save();dockUpd&&dockUpd();toast('Milestone: '+m+' '+nm+'s! Their '+(p==='pay'?'pay':'speed')+' doubled.',4,1)}
+function msAsk(st,m,nm){if(TEST||(location.hash==='#sim'&&!/[?&]picks=1/.test(location.search))){msSet(st,m,msIncWith(st,m,'pay')>msIncWith(st,m,'speed')?'pay':'speed',nm);return}
+  msQ.push([st,m,nm]);if(msQ.length===1)msNext()}
+function msNext(){if(!msQ.length)return;if(!$('#modal').hidden||!$('#shop').hidden){setTimeout(msNext,600);return}const[st,m,nm]=msQ[0],nx=NEXT[st]||(st==='desk'?'pallet':null),
+    sp=msIncWith(st,m,'speed'),py=msIncWith(st,m,'pay'),to=st==='port'?'ship more':nx&&lvl(nx)?'send more to the '+STN[nx].toLowerCase():'work twice as fast';
+  const done=p=>{msQ.shift();msSet(st,m,p,nm);setTimeout(msNext,300)};
+  modal(m+' '+nm+'s: pick a bonus','<b>2× speed</b>: they work twice as fast and '+to+'. Income with it: '+fmt(sp)+'/min.<br><br><b>2× pay</b>: this area earns double for the same work'+(nx&&lvl(nx)?'; the '+STN[nx].toLowerCase()+' gets no extra':'')+'. Income with it: '+fmt(py)+'/min.',
+    [{t:'2× speed',fn:()=>done('speed')},{t:'2× pay',fn:()=>done('pay')}])}
 function buy(id){const u=UPS.find(x=>x.id===id),c=cost(u);if(S.money<c||isMaxed(u)||u.max===0||(u.req&&!lvl(u.req)))return;const ms0=msReached(lvl(id)),sk=Object.keys(ROB).find(k=>ROB[k]===id),sn0=sk?unitsN(sk):0;S.money-=c;S.up[id]=lvl(id)+1;
   if(sn0&&sk!=='desk'&&unitsN(sk)>sn0){const n=unitsN(sk)-1;BUILT[sk+n]=performance.now();setTimeout(()=>{toast(sk==='desk'?'New packing table built! See it on the Map.':'New '+({pallet:'pallet station',truck:'loading bay',port:'crane'})[sk]+' built! '+(n+1)+' working now.',4);if(!bulkQuiet)SFX.perfect()},200);if(view===sk||view==='all')confettiRain(30)}
-  if(isBot(id)&&msReached(lvl(id))>ms0){const st=Object.keys(ROB).find(k=>ROB[k]===id),nm=st==='desk'?'packing robot':CHAIN[st].bot;const mx=MSX[msReached(lvl(id))-1];if(mx>=2){SFX.perfect();toast('Milestone: '+lvl(id)+' '+nm+'s! Their speed doubled.',4,1)}confettiRain(mx>=2?50:12);mark('ms_'+id+'_'+lvl(id))}if(!bulkQuiet)SFX.cash();task('buy');if(lvl(id)===1)mark(id);if(u.eq&&lvl(id)===1){BUILT[id]=performance.now();toast(u.n+' installed: '+(typeof u.d==='function'?u.d():u.d),4);confettiRain(20)}if(STAGES.includes(id)&&lvl(id)===1){openStage(id);NEWAREA[id]=gT}
+  if(isBot(id)&&msReached(lvl(id))>ms0){const st=Object.keys(ROB).find(k=>ROB[k]===id),nm=st==='desk'?'packing robot':CHAIN[st].bot;const mx=MSX[msReached(lvl(id))-1];if(mx>=2){SFX.perfect();for(const m of BIGMS)if(lvl(id)>=m&&ms0<MILESTONES.indexOf(m)+1)msAsk(st,m,nm)}confettiRain(mx>=2?50:12);mark('ms_'+id+'_'+lvl(id))}if(!bulkQuiet)SFX.cash();task('buy');if(lvl(id)===1)mark(id);if(u.eq&&lvl(id)===1){BUILT[id]=performance.now();toast(u.n+' installed: '+(typeof u.d==='function'?u.d():u.d),4);confettiRain(20)}if(STAGES.includes(id)&&lvl(id)===1){openStage(id);NEWAREA[id]=gT}
   if(id==='robot'){syncRobots();if(lvl('robot')===1)0;}
   if(id==='cust'){const P0=POOL();S.unlocked=Math.min(P0.length,S.unlocked+1);if(Q.length<6)Q.push({t:P0[S.unlocked-1],rush:false});toast('New customer: '+ORDERS[P0[S.unlocked-1]].n+'. Pack it once so robots learn it.')}
   if(id==='pallet'){for(const c of CONV){const e=c.p;if(e[e.length-1][0]===414){e[e.length-1][0]=470;e.push([470,165],[545,165]);c.len=plen(e)}}}
@@ -1748,7 +1764,7 @@ function repairSave(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),num
   if(S.daily!=null&&(!obj(S.daily)||!Array.isArray(S.daily.tasks)||!S.daily.tasks.every(t=>obj(t)&&TASKS.some(x=>x.id===t.id))))delete S.daily;
   if(S.ev!=null){if(!obj(S.ev))delete S.ev;else{S.ev.r=num(S.ev.r,0);S.ev.c=num(S.ev.c,0)}}
   if(S.ads!=null&&!obj(S.ads))delete S.ads;if(S.cc!=null&&(!obj(S.cc)||!obj(S.cc.p)||!obj(S.cc.c)))delete S.cc;if(S.cc){for(const k in S.cc.p)S.cc.p[k]=Math.max(0,Math.floor(num(S.cc.p[k],0)));for(const k in S.cc.c)if(S.cc.c[k])S.cc.c[k]=1;else delete S.cc.c[k]}if(S.fb!=null&&(!obj(S.fb)||(S.fb.r!=null&&!obj(S.fb.r))||(S.fb.buy!=null&&!obj(S.fb.buy))))delete S.fb;if(S.vt!=null&&!obj(S.vt))delete S.vt;else if(S.vt)for(const k in S.vt)S.vt[k]=num(S.vt[k],0);S.shopN=Math.max(0,num(S.shopN,0));if(S.wip!=null&&!obj(S.wip))delete S.wip;if(S.iap&&S.iap.pass&&S.passUntil==null)S.passUntil=Date.now()+30*864e5;if(S.passUntil!=null)S.passUntil=num(S.passUntil,0);S.lm=Math.max(0,Math.min(3,Math.floor(num(S.lm,0))));if(S.freeGot!=null&&!obj(S.freeGot))delete S.freeGot;if(S.pendAway!=null)S.pendAway=Math.min(30*86400,Math.max(0,num(S.pendAway,0)));if(S.theme!=null&&!STORE.some(x=>x.id===S.theme))S.theme=null}
-const VERSION='2026-12-11n';
+const VERSION='2026-12-11p';
 function whatsNew(){if(TEST||S.seenVer===VERSION)return;if(S.tut<2||!$('#modal').hidden){setTimeout(whatsNew,3000);return}S.seenVer=VERSION;save();
   modal('What’s new','<ul style="margin:0 0 8px 18px;padding:0;text-align:left;line-height:1.45">'+
     '<li>Calmer: the slowest area is marked in amber and says how much it keeps up and what to hire next.</li>'+

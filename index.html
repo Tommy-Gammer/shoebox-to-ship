@@ -244,11 +244,22 @@ html.look-cardboard{color-scheme:light}
 #pz .pzb s{position:absolute;box-sizing:border-box;border-radius:4px;border:2px solid rgba(0,0,0,.35);background:#41505C repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 3px,transparent 3px 8px)}
 #pz .pzp.no{animation:pzno .35s}@keyframes pzno{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
 #pz .pzs.flash{animation:pzfl .7s}@keyframes pzfl{30%{background:rgba(255,190,70,.55)}}#pz .pzs{border-radius:6px}
+#pz .pzgh{position:absolute;box-sizing:border-box;border-radius:5px;border:3px dashed #3FA46A;background:rgba(63,164,106,.2);pointer-events:none;display:none;z-index:1}
+#pz .pzgh.on{display:block}#pz .pzgh.bad{border-color:#D9534F;background:rgba(217,83,79,.16)}
+#pz .pzp.pop{animation:pzpop .28s ease-out}@keyframes pzpop{0%{scale:1.14;box-shadow:0 0 0 7px rgba(255,206,84,.8)}100%{scale:1;box-shadow:0 0 0 0 rgba(255,206,84,0)}}
+#pz .pzp.spin{animation:pzspin .2s ease-out}@keyframes pzspin{0%{rotate:-90deg;scale:.88}100%{rotate:0deg;scale:1}}
+#pz .pzp.hinted{animation:pzhint 1s ease-out}@keyframes pzhint{0%,55%{box-shadow:0 0 0 6px rgba(255,206,84,.9)}100%{box-shadow:0 0 0 0 rgba(255,206,84,0)}}
+#pz.won .pzp{animation:pzwin .45s ease-out both;animation-delay:calc(var(--i)*55ms)}@keyframes pzwin{0%,100%{translate:0 0}40%{translate:0 -12px}}
+#pz .pzb::after{content:'';position:absolute;inset:0;border-radius:6px;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%) no-repeat;background-size:250% 100%}
+#pz.won .pzb::after{animation:pzshine .75s ease-out .15s}@keyframes pzshine{0%{opacity:1;background-position:160% 0}100%{opacity:1;background-position:-60% 0}}
+#pz .pzcf{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:7;animation:pzcf 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes pzcf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+#pz .pzok .pzm{font:var(--fw) 28px/1 var(--fd);color:#2E8B57}
 #pz .pzp.drag{z-index:5;cursor:grabbing;transition:none;box-shadow:0 8px 14px rgba(0,0,0,.28);transform:scale(1.04)}#pz .pzp.in{box-shadow:none}
 #pz .pzf{display:flex;align-items:center;gap:8px;margin-top:6px}#pz .pzr{flex:1;font:600 12px/1.25 Rubik,sans-serif;color:#22A06B}
 #pz .pzok{position:absolute;inset:0;border-radius:16px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.9);text-align:center}#pz .pzok.on{display:flex;animation:pzok .3s ease-out}
 #pz .pzok b{font:var(--fw) 34px/1 var(--fd);color:var(--acc)}#pz .pzok span{font:600 14px Rubik,sans-serif}@keyframes pzok{from{opacity:0;transform:scale(.92)}}
-@media(prefers-reduced-motion:reduce){#pz .pzp{transition:none}#pz .pzp.drag{transform:none}#pz .pzok.on{animation:none}#pz .pzp.no{animation:none}}
+@media(prefers-reduced-motion:reduce){#pz .pzp{transition:none}#pz .pzp.drag{transform:none}#pz .pzok.on{animation:none}#pz .pzp.no,#pz .pzp.pop,#pz .pzp.spin,#pz .pzp.hinted,#pz.won .pzp,#pz.won .pzb::after{animation:none}#pz .pzcf{display:none}}
 .look-cardboard #pz .pzc{background:#FFFDF8;color:#3A2A1F;border:1px solid #D8C6A6;box-shadow:0 5px 0 #CDB48A}.look-cardboard #pz .pzr{color:#4F7A4A}.look-cardboard #pz .pzok{background:rgba(255,253,248,.93)}
 .look-cardboard #pz .pzp{border-color:#6B4A2E}.look-cardboard #pz .pzb{box-shadow:inset 0 0 0 1px rgba(58,42,31,.25)}
 
@@ -358,16 +369,16 @@ const UPS=[
   {id:'rspeed',st:'desk',n:'Desk speed',d:'+15% each',base:1200,g:3,max:10,req:'robot'},
   {id:'mkt',st:'desk',n:'Box value',d:'+10% each',base:45,g:1.65,max:10},
   {id:'cust',st:'desk',n:'New customer',d:()=>custTxt(),base:60,g:1.9,max:4},
-  {id:'pallet',st:'pallet',n:'Open the pallet bay',d:'Each pallet pays 50% more.',base:250,g:1,max:1,req:'robot'},
+  {id:'pallet',st:'pallet',n:'Open the pallet bay',d:'Each pallet pays 50% more.',base:2500,g:1,max:1,req:'robot'},
   {id:'prob',st:'pallet',n:'Palletizers',d:'Stack 12 boxes per pallet.',base:100,g:1.2,max:150,req:'pallet'},
   {id:'pspeed',st:'pallet',n:'Pallet speed',d:'+15% each',base:5000,g:3,max:10,req:'prob'},
   {id:'tallpal',st:'pallet',n:'Pallet value',d:'+20% each',base:20000,g:3.2,max:10,req:'prob'},
-  {id:'truck',st:'truck',n:'Open the truck dock',d:'Each truck pays 50% more.',base:1200,g:1,max:1,req:'pallet'},
+  {id:'truck',st:'truck',n:'Open the truck dock',d:'Each truck pays 50% more.',base:100000,g:1,max:1,req:'pallet'},
   {id:'loader',st:'truck',n:'Forklifts',d:'Load 8 pallets per truck.',base:500,g:1.2,max:150,req:'truck'},
   {id:'lspeed',st:'truck',n:'Truck speed',d:'+15% each',base:30000,g:3,max:10,req:'loader'},
   {id:'longtruck',st:'truck',n:'Truck value',d:'+20% each',base:100000,g:3.2,max:10,req:'loader'},
   {id:'eff',st:'global',n:'Depot efficiency',d:()=>'+10% all income per level (now +'+lvl('eff')*10+'%).',base:400,g:1.4,max:999,req:'robot'},
-  {id:'port',st:'port',n:'Open the cargo port',d:'Each ship pays 50% more.',base:8000,g:1,max:1,req:'loader'},
+  {id:'port',st:'port',n:'Open the cargo port',d:'Each ship pays 50% more.',base:800000,g:1,max:1,req:'loader'},
   {id:'crane',st:'port',n:'Cranes',d:'Load 6 containers per ship.',base:1500,g:1.215,max:150,req:'port'},// owner 2026-12-11: the ship filled only after 25 cranes; cranes cost 8x a forklift for the same cargo, now 3x
   {id:'cspeed',st:'port',n:'Port speed',d:'+15% each',base:250000,g:3,max:10,req:'crane'},
   {id:'shipval',st:'port',n:'Ship value',d:'+20% each',base:600000,g:3.2,max:10,req:'crane'},
@@ -378,7 +389,7 @@ const UPS=[
   {id:'fridge',st:'truck',n:'Fridge trailer',d:'Cold freight: each truck pays +20%.',base:2000000,g:1,max:1,req:'loader',eq:1},
   {id:'convoy',st:'truck',n:'Convoy board',d:'Trucks leave in convoys: each pays +25%.',base:20000000,g:1,max:1,req:'loader',eq:1},
   {id:'bigship',st:'port',n:'Bigger ship',d:'More room on board: each ship pays +25%.',base:100000000,g:1,max:1,req:'crane',eq:1},
-  {id:'tug',st:'port',n:'Tugboat',d:'Ships turn around 25% faster.',base:500000000,g:1,max:1,req:'crane',eq:1}];
+  {id:'tug',st:'port',n:'Tugboat',d:'Tugs turn ships around fast: the port earns +30%.',base:200000000,g:1,max:1,req:'crane',eq:1}];
 
 // ---------- exact packing solver: fills the first empty cell each step, so it proves a perfect fit exists
 // (or finds the best layout with the allowed number of empty cells in a bigger box).
@@ -783,17 +794,17 @@ const PW=4,PD=2,PC=64,PK=.62,PLH=40,DX=22,PX0=730-PW*PC/2-PD*DX/2,PGY=560;
 const fp=b=>b.size==='S'?[1,1]:b.size==='L'||b.size==='XL'?[2,2]:b.rot?[1,2]:[2,1];
 const pScr=(gx,gy,z)=>({x:PX0+gx*PC+(PD-gy)*DX,y:PGY-(PD-gy)*PC*PK-z*PLH});
 const STAGES=['pallet','truck','port'],NEXT={pallet:'truck',truck:'port',port:null},ROB={desk:'robot',pallet:'prob',truck:'loader',port:'crane'};
-const SPD={desk:'rspeed',pallet:'pspeed',truck:'lspeed',port:'cspeed'},spdMult=st=>(1+.15*lvl(SPD[st]))*(st==='port'&&lvl('tug')?1.25:1);
+const SPD={desk:'rspeed',pallet:'pspeed',truck:'lspeed',port:'cspeed'},spdMult=st=>1+.15*lvl(SPD[st]);
 const CHAIN={pallet:{per:12,up:()=>1.5*(1+.2*lvl('tallpal'))*(lvl('dstack')?1.2:1)*(lvl('wraprob')?1.15:1),rate:.18,inU:'boxes',outU:'pallets',one:'pallet',bot:'palletizer',col:'#FF9F43'},
   truck:{per:8,up:()=>1.5*(1+.2*lvl('longtruck'))*(lvl('fridge')?1.2:1)*(lvl('convoy')?1.25:1),rate:.0135,inU:'pallets',outU:'trucks',one:'truck',bot:'forklift',col:TH.acc},
-  port:{per:6,up:()=>1.5*(1+.2*lvl('shipval'))*(lvl('bigship')?1.25:1),rate:.0015,inU:'containers',outU:'ships',one:'ship',bot:'crane',col:'#4ECDC4'}};
+  port:{per:6,up:()=>1.5*(1+.2*lvl('shipval'))*(lvl('bigship')?1.25:1)*(lvl('tug')?1.3:1),rate:.0015,inU:'containers',outU:'ships',one:'ship',bot:'crane',col:'#4ECDC4'}};
 const DESK_RATE=.2,MILESTONES=[10,25,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150],MSX=[2,2,2,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12];// owner 2026-12-10: fill the 50-100 stretch so late cities keep a steady beat
 const msReached=n=>MILESTONES.filter(m=>n>=m).length,msX=n=>MILESTONES.reduce((p,m,i)=>n>=m?p*MSX[i]:p,1),
-  BIGMS=MILESTONES.filter((m,i)=>MSX[i]>=2),msPick=(st,m)=>((S.mp||{})[st+'@'+m])||'speed',
+  BIGMS=MILESTONES.filter((m,i)=>MSX[i]>=2),msPick=(st,m)=>'speed',
   msXs=(st,n)=>MILESTONES.reduce((p,m,i)=>n>=m?p*(MSX[i]>=2&&msPick(st,m)==='pay'?1:MSX[i]):p,1),
   payXn=(st,n)=>BIGMS.reduce((p,m)=>n>=m&&msPick(st,m)==='pay'?p*2:p,1),payX=st=>payXn(st,lvl(ROB[st])),
   msMult=st=>msXs(st,lvl(ROB[st])),
-  msGain=m=>{const x=MSX[MILESTONES.indexOf(m)];return x>=2?'2× speed or pay':'+'+Math.round((x-1)*100)+'% speed'},
+  msGain=m=>{const x=MSX[MILESTONES.indexOf(m)];return x>=2?'2× speed':'+'+Math.round((x-1)*100)+'% speed'},
   msShort=m=>{const x=MSX[MILESTONES.indexOf(m)];return x>=2?'2×':'+'+Math.round((x-1)*100)+'%'};
 const robotsOn=st=>lvl(ROB[st])+(st==='desk'&&renting()?1:0);
 const stBoost=st=>Date.now()<((S.sb||{})[st]||0)?1.5:1;
@@ -889,10 +900,10 @@ function unitVal(st){const b=boxV()*permX();if(st==='desk')return b;const p=b*12
 function sheetIds(st){if(st!=='all')return STUP[st];const a=[...STUP.desk];for(const k of STAGES)if(lvl(k))a.push(...STUP[k].filter(id=>id!==k));a.push('eff');return a}
 function spBuild(){const el=$('#sheet');if(!el)return;const key=view+':'+lvl('pallet')+lvl('truck')+lvl('port');if(spV===key)return spUpd();spV=key;
   el.innerHTML='<div class="sph"><b>'+(view==='all'?'All upgrades':STN[view])+'</b><span></span><button id="spX">Close ▾</button></div>'+
-    '<div class="spbm" id="spBm">'+[1,10,'max'].map(m=>'<button data-bm2="'+m+'">'+(m==='max'?'Max':'×'+m)+'</button>').join('')+'</div>'+
+    '<div class="spbm" id="spBm">'+[1,10,'next','max'].map(m=>'<button data-bm2="'+m+'">'+(m==='max'?'Max':m==='next'?'Next':'×'+m)+'</button>').join('')+'</div>'+
     sheetIds(view).map(id=>'<div class="spr" data-r="'+id+'"><div class="spn"><b></b><span></span></div><span class="spg"></span><button data-sb="'+id+'"></button></div>').join('');
   el.querySelector('#spX').addEventListener('click',()=>sheetOpen(false));
-  el.querySelectorAll('[data-bm2]').forEach(b=>b.addEventListener('click',()=>{buyMode=b.dataset.bm2==='max'?'max':+b.dataset.bm2;spUpd();dockUpd()}));
+  el.querySelectorAll('[data-bm2]').forEach(b=>b.addEventListener('click',()=>{buyMode=b.dataset.bm2==='max'||b.dataset.bm2==='next'?b.dataset.bm2:+b.dataset.bm2;spUpd();dockUpd()}));
   el.querySelectorAll('[data-sb]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.sb;if(STAGES.includes(id)){sheetOpen(false);typeof startBuild==='function'?startBuild(id):buy(id);return}const u=UPS.find(x=>x.id===id),n=isBot(id)?botN(u):1,g=gainOf(id,n),m0=S.money;buyUp(id);if(S.money<m0){if(g>0)fly('+'+fmt(g)+'/min',b);spUpd();dockUpd()}}));spUpd()}
 // the sheet spans from near the top of the scene to the bottom of the strip, so it is one panel
 function sheetPos(){const el=$('#sheet'),a=$('.app'),st=$('.stage'),dk=$('#dock');if(!el||!a||!st||!dk||dk.hidden)return;const A=a.getBoundingClientRect(),T=st.getBoundingClientRect(),K=dk.getBoundingClientRect();
@@ -943,7 +954,7 @@ const SN={robot:'Robots',prob:'Palletizers',loader:'Forklifts',crane:'Cranes',rs
   cust:'Customer',gift:'Gift wrap',label:'Labels',dstack:'2× stack',wraprob:'Wrapper',fridge:'Fridge',convoy:'Convoy',bigship:'Big ship',tug:'Tugboat',eff:'All income'};
 // what a tile does, in a few words (crews show the income they add instead)
 const EFX={rspeed:'+15% speed',pspeed:'+15% speed',lspeed:'+15% speed',cspeed:'+15% speed',mkt:'+10% pay',tallpal:'+20% pay',longtruck:'+20% pay',shipval:'+20% pay',cust:'New order',
-  gift:'+15% pay',label:'+15% pay',dstack:'+20% pay',wraprob:'+15% pay',fridge:'+20% pay',convoy:'+25% pay',bigship:'+25% pay',tug:'+25% speed',eff:'+10% each'};
+  gift:'+15% pay',label:'+15% pay',dstack:'+20% pay',wraprob:'+15% pay',fridge:'+20% pay',convoy:'+25% pay',bigship:'+25% pay',tug:'+30% pay',eff:'+10% each'};
 // the sentence a tap (or a hold) shows
 const TIPD={robot:'Robots pack your best plan for each order, nonstop.',prob:'Palletizers stack 12 boxes into a pallet.',loader:'Forklifts load 8 pallets into a truck.',crane:'Cranes load 6 truckloads onto a ship.',
   rspeed:'Packing robots work 15% faster per level.',pspeed:'Palletizers work 15% faster per level.',lspeed:'Forklifts work 15% faster per level.',cspeed:'Cranes work 15% faster per level.',
@@ -957,7 +968,7 @@ let tipT=0;function showTip(id){const el=$('#dkTip');if(!el)return;el.innerHTML=
 let dockOn=false,dockKey='';
 function dockBuild(){const el=$('#dock');if(!el)return false;el.hidden=false;if(dockOn)return true;dockOn=true;
   el.innerHTML='<div class="dh"><b id="dkName"></b><span id="dkRate"></span><button id="dkGoal" aria-label="Next goal"></button><button id="dkMode" aria-label="How many to buy at once">×1</button></div><div class="tiles" id="dkTiles"></div><div id="dkTip" role="status"></div>';
-  $('#dkMode').addEventListener('click',()=>{buyMode=buyMode===1?10:buyMode===10?'max':1;dockUpd();spUpd()});$('#dkGoal').addEventListener('click',goalShow);
+  $('#dkMode').addEventListener('click',()=>{buyMode=buyMode===1?10:buyMode===10?'next':buyMode==='next'?'max':1;dockUpd();spUpd()});$('#dkGoal').addEventListener('click',goalShow);
   let hold=0,held=false;const T0=$('#dkTiles');
   T0.addEventListener('pointerdown',e=>{const b=e.target.closest('.dr button');held=false;clearTimeout(hold);if(b&&b.dataset.id)hold=setTimeout(()=>{held=true;showTip(b.dataset.id)},450)});
   for(const ev of ['pointerup','pointercancel','pointerleave'])T0.addEventListener(ev,()=>clearTimeout(hold));
@@ -968,7 +979,7 @@ function dockBuy(id,b){if(!id||id==='_max')return;if(STAGES.includes(id)){typeof
 const setTx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
 function dockUpd(){if(!dockBuild())return;const st=view,best=bestNext(),picks=dockPicks(st);
   $('#dkName').textContent=st==='all'?'Best buys':AREA_TAG[st];{const r=hdrRate(st);if($('#dkRate').textContent!==r)$('#dkRate').textContent=r}
-  {const t=buyMode==='max'?'Max':'×'+buyMode;if($('#dkMode').textContent!==t)$('#dkMode').textContent=t}
+  {const t=buyMode==='max'?'Max':buyMode==='next'?'Next':'×'+buyMode;if($('#dkMode').textContent!==t)$('#dkMode').textContent=t}
   {const g=goal(),e=$('#dkGoal'),t=goalChip(g);if(e.textContent!==t)e.textContent=t;e.classList.toggle('ready',!!(g.claim||(g.life&&(S.life||0)>=g.c)));e.setAttribute('aria-label','Next goal: '+g.t.replace(/^Goal: /,''))}
   const box=$('#dkTiles'),key=st+'|'+picks.join(',');
   if(key!==dockKey){const newView=dockKey.split('|')[0]!==st;dockKey=key;
@@ -1083,7 +1094,7 @@ let lastHB=null;const KEPT={};
 function keptUp(){const h=hbShown();if(lastHB&&h!==lastHB&&STAGES.includes(lastHB)){const x=flows()[lastHB];if(x&&x.cap>=x.in*.98&&!(KEPT[lastHB]>gT-300)){KEPT[lastHB]=gT;toast('✓ The '+STN[lastHB].toLowerCase()+' keeps up now!',3,1);SFX.perfect()}}lastHB=h}
 function vbUpd(){const f=flows(),hb=hbShown();
   for(const [v,lab] of [['desk','Desk'],['pallet','Pallets'],['truck','Trucks'],['port','Port']]){const b=document.querySelector('.views button[data-v="'+v+'"]');if(!b)continue;
-    const slow=hb===v,ar=areaRate(v)*tempMult(),u=UPS.find(x=>x.id===v),nx=v!=='desk'&&!lvl(v)&&!(u.req&&!lvl(u.req)),can=nx&&S.money>=cost(u),txt=v!=='desk'&&!lvl(v)?(can?'Build!':nx?fmt(cost(u)):'locked'):ar>0?fmt(ar)+'/min':'–';b.classList.toggle('hot',can&&view!==v);
+    const slow=hb===v,ar=areaRate(v)*tempMult(),u=UPS.find(x=>x.id===v),nx=v!=='desk'&&!lvl(v)&&!(u.req&&!lvl(u.req)),can=nx&&S.money>=cost(u),txt=v!=='desk'&&!lvl(v)?(nx?fmt(cost(u)):'locked'):ar>0?fmt(ar)+'/min':'–';b.classList.toggle('hot',can&&view!==v);
     const h=lab+'<small>'+(slow?'⚠ slowest':txt)+'</small>';if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('slow',slow)}}
 function fly(t,near){const f=$('#fly'),r=near.getBoundingClientRect(),a=$('.app').getBoundingClientRect();f.textContent=t;f.style.left=(r.left-a.left)+'px';f.style.top=(r.top-a.top-30)+'px';f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 function spMsg(st){if(st==='desk'&&TK.desk)return['task','Quick task: swipe across the glowing boxes on the belt to tape them.'];if(st!=='desk'&&TK[st])return['task',{pallet:'Packing puzzle: tap the box pile and stack the pallet.',truck:'Packing puzzle: tap the pallets and load the truck.',port:'Packing puzzle: tap the containers and load the ship.'}[st]];if(st==='desk')return lvl('pallet')&&holdingBack()==='desk'?['bad','⚠ The desk is the slow part: more robots or speed here feed everything.']:['','Each box pays '+fmt(payOf('desk'))+'.'];
@@ -1137,7 +1148,7 @@ function lockedMat(x0,name,st){const u=UPS.find(x=>x.id===st),next=!u.req||lvl(u
   if(can){X.fillStyle=`rgba(${TH.accR},${.2+.35*pulse()})`;rr(x0+46,286,328,224,28);X.fill()}
   X.fillStyle=can?TH.acc:'#F4F1EA';X.strokeStyle=TH.edge;X.lineWidth=4;rr(x0+60,300,300,196,20);X.fill();X.stroke();
   T(name,x0+210,346,34,TH.edge,{st:0});
-  if(can){const b=RM.matches?1:1+.04*Math.sin(t*6);X.save();X.translate(x0+210,428);X.scale(b,b);X.fillStyle=TH.edge;rr(-100,-38,200,76,18);X.fill();T('BUILD',0,-10,30,TH.acc,{st:0});T(fmt(c),0,22,22,'#fff',{f:'R',st:0});X.restore()}
+  if(can){const b=RM.matches?1:1+.04*Math.sin(t*6);X.save();X.translate(x0+210,428);X.scale(b,b);X.fillStyle=TH.edge;rr(-100,-38,200,76,18);X.fill();T('BUILD',0,-10,30,TH.acc,{st:0});T(fmt(c),0,22,22,'#FFF4DC',{f:'R',st:0,raw:1,keep:1});X.restore()}
   else{const f=clamp(S.money/c,0,1);X.lineWidth=10;X.strokeStyle='rgba('+TH.sh3+',.18)';X.beginPath();X.arc(x0+130,428,28,0,7);X.stroke();X.strokeStyle=TH.stage;X.beginPath();X.arc(x0+130,428,28,-Math.PI/2,-Math.PI/2+Math.PI*2*f);X.stroke();
     T(fmt(c),x0+250,428,30,TH.edge,{st:0,max:190})}}
 // ---------- building a new area in the world (owner 2026-12-10): one tap pays, the camera goes there, it is built in about 2.5 s
@@ -1337,32 +1348,42 @@ function pzLayout(){const o=PZO;if(!o)return;const z=o.pz,A=$('#pzA'),aw=A.clien
   B.innerHTML=(z.B||[]).map(([x,y])=>'<s style="left:'+x*cs+'px;top:'+y*cs+'px;width:'+cs+'px;height:'+cs+'px"></s>').join('');// blocked spots
   // the tray under the board: loose pieces in rows, tallest first
   A.style.height=t.h+'px';
-  for(const q of z.ps){let e=A.querySelector('[data-p="'+q.id+'"]');if(!e){e=document.createElement('div');e.className='pzp';e.dataset.p=q.id;e.style.setProperty('--c',q.c);e.innerHTML='<i></i>'+(q.tn?'<u aria-label="turns">↻</u>':'');A.appendChild(e);pzDrag(e,q)}
+  for(const q of z.ps){let e=A.querySelector('[data-p="'+q.id+'"]');if(!e){e=document.createElement('div');e.className='pzp';e.dataset.p=q.id;e.style.setProperty('--c',q.c);e.style.setProperty('--i',q.id);e.innerHTML='<i></i>'+(q.tn?'<u aria-label="turns">↻</u>':'');A.appendChild(e);pzDrag(e,q)}
     if(e.classList.contains('drag'))continue;const L=q.x!=null?o.bx+q.x*cs:q.tx,T0=q.x!=null?o.by+q.y*cs:q.ty;
     e.style.left=L+'px';e.style.top=T0+'px';e.style.width=q.w*cs-4+'px';e.style.height=q.h*cs-4+'px';e.classList.toggle('in',q.x!=null);e.classList.toggle('tall',q.h>q.w)}}
 function pzDrag(e,q){let sx=0,sy=0,ox=0,oy=0,moved=false,on=false;
   e.addEventListener('pointerdown',ev=>{if(!PZO||PZO.pz.done)return;ev.preventDefault();on=true;moved=false;sx=ev.clientX;sy=ev.clientY;ox=parseFloat(e.style.left);oy=parseFloat(e.style.top);try{e.setPointerCapture(ev.pointerId)}catch(_){}SFX.pick&&SFX.pick()});
-  e.addEventListener('pointermove',ev=>{if(!on)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)<7)return;if(!moved){moved=true;e.classList.add('drag')}e.style.left=ox+dx+'px';e.style.top=oy+dy+'px'});
-  const up=()=>{if(!on||!PZO)return;on=false;const o=PZO,z=o.pz;e.classList.remove('drag');
+  e.addEventListener('pointermove',ev=>{if(!on)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)<7)return;if(!moved){moved=true;e.classList.add('drag')}e.style.left=ox+dx+'px';e.style.top=oy+dy+'px';pzGhost(q,parseFloat(e.style.left),parseFloat(e.style.top))});
+  const up=()=>{if(!on||!PZO)return;on=false;const o=PZO,z=o.pz;e.classList.remove('drag');pzGhost(null);let fx='';
     if(moved){const gx=Math.round((parseFloat(e.style.left)-o.bx)/o.cs),gy=Math.round((parseFloat(e.style.top)-o.by)/o.cs);
-      if(pzFits(z,q,gx,gy,q.w,q.h)){q.x=gx;q.y=gy;SFX.place&&SFX.place();vib(8)}else{q.x=q.y=null;SFX.thud&&SFX.thud()}}
+      if(pzFits(z,q,gx,gy,q.w,q.h)){q.x=gx;q.y=gy;fx='pop';pzNote(z);vib(8)}else{q.x=q.y=null;fx='no';SFX.thud&&SFX.thud()}}
     else{// a tap turns it: in place when it still fits, otherwise back to the tray turned
-      if(q.tn){const w=q.h,h=q.w;if(q.x!=null&&!pzFits(z,q,q.x,q.y,w,h)){q.x=q.y=null}q.w=w;q.h=h;SFX.tick&&SFX.tick()}
+      if(q.tn){const w=q.h,h=q.w;if(q.x!=null&&!pzFits(z,q,q.x,q.y,w,h)){q.x=q.y=null}q.w=w;q.h=h;fx='spin';SFX.tick&&SFX.tick()}
       else if(q.w!==q.h){// can't turn here: a shake and the rule line lights up
         e.classList.remove('no');void e.offsetWidth;e.classList.add('no');SFX.thud&&SFX.thud();vib(12);const r=$('#pz .pzs');if(r){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}}}
-    pzLayout();pzCheck()};
+    pzLayout();if(fx)pzFx(e,fx);pzCheck()};
   e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up)}
+// feel: a preview of where the piece lands, a rising note per piece placed, a short effect on the piece
+function pzGhost(q,L,T0){const o=PZO,A=$('#pzA');if(!o||!A)return;let g=A.querySelector('.pzgh');if(!g){g=document.createElement('div');g.className='pzgh';A.insertBefore(g,$('#pzB').nextSibling)}
+  if(!q){g.classList.remove('on');return}const z=o.pz,gx=Math.round((L-o.bx)/o.cs),gy=Math.round((T0-o.by)/o.cs),over=gx+q.w>0&&gy+q.h>0&&gx<z.C&&gy<z.R;
+  if(!over){g.classList.remove('on');return}g.style.cssText='left:'+(o.bx+gx*o.cs)+'px;top:'+(o.by+gy*o.cs)+'px;width:'+q.w*o.cs+'px;height:'+q.h*o.cs+'px';g.classList.add('on');g.classList.toggle('bad',!pzFits(z,q,gx,gy,q.w,q.h))}
+function pzNote(z){const k=z.ps.filter(q=>q.x!=null).length;tone(330*Math.pow(2,Math.min(k,12)*2/12),.1,'sine',.13,1.2)}
+function pzFx(e,c){e.classList.remove('pop','spin','no','hinted');void e.offsetWidth;e.classList.add(c)}
+function pzConfetti(){if(RM.matches)return;const c=$('#pz .pzc'),B=$('#pzB');if(!c||!B)return;const r=B.getBoundingClientRect(),cr=c.getBoundingClientRect(),cx=r.left-cr.left+r.width/2,cy=r.top-cr.top+r.height/2;
+  for(let i=0;i<26;i++){const f=document.createElement('i'),a=Math.random()*Math.PI*2,d=70+Math.random()*120;f.className='pzcf';f.style.cssText='left:'+cx+'px;top:'+cy+'px;background:'+PZ_COLS[i%PZ_COLS.length]+';--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d-40)+'px;--r:'+(Math.random()*540-270)+'deg';c.appendChild(f);setTimeout(()=>f.remove(),1200)}}
 function pzHint(){const o=PZO;if(!o||o.pz.done)return;const z=o.pz,q=z.ps.find(q=>!(q.x===q.sx&&q.y===q.sy&&q.w===q.sw));if(!q)return;
   for(const r of z.ps)if(r!==q&&r.x!=null&&q.sx<r.x+r.w&&r.x<q.sx+q.sw&&q.sy<r.y+r.h&&r.y<q.sy+q.sh){r.x=r.y=null}
-  q.w=q.sw;q.h=q.sh;q.x=q.sx;q.y=q.sy;z.hint++;const r=$('#pz .pzr');if(r)r.textContent='Cash and +50% speed here';SFX.hint&&SFX.hint();pzLayout();pzCheck()}
+  q.w=q.sw;q.h=q.sh;q.x=q.sx;q.y=q.sy;z.hint++;const r=$('#pz .pzr');if(r)r.textContent='Cash and +50% speed here';SFX.hint&&SFX.hint();pzLayout();const he=$('#pz .pzp[data-p="'+q.id+'"]');if(he)pzFx(he,'hinted');pzCheck()}
 function pzCheck(){const o=PZO;if(!o)return;const z=o.pz;if(z.done)return;if(z.ps.reduce((a,q)=>a+(q.x!=null?q.w*q.h:0),0)<z.C*z.R-(z.B||[]).length)return;z.done=1;
-  const mult=z.hint?1:1.5,g=pzDone(o.st,mult),ok=$('#pzOk');if(ok){ok.innerHTML='<b>'+(o.st==='pallet'?'Stacked!':'Loaded!')+'</b><span>+'+fmt(g)+(mult>1?' · no-hint bonus':'')+' · +50% speed for 20 s</span>';ok.classList.add('on')}
-  pzEl().classList.add('won');setTimeout(()=>{if(PZO&&PZO.pz===z)pzClose()},2400)}
+  const mult=z.hint?1:1.5,g=pzDone(o.st,mult);pzEl().classList.add('won');SFX.perfect&&SFX.perfect();vib(30);pzConfetti();
+  setTimeout(()=>{const ok=$('#pzOk');if(!ok||!PZO||PZO.pz!==z)return;ok.innerHTML='<b>'+{pallet:'Stacked!',truck:'Truck loaded!',port:'Ship loaded!'}[o.st]+'</b><span class="pzm">+'+fmt(RM.matches?g:0)+'</span><span>'+(mult>1?'No-hint bonus · ':'')+'+50% speed for 20 s</span>';ok.classList.add('on');
+    const m=ok.querySelector('.pzm'),t0=performance.now();if(!RM.matches)(function f(){const k=Math.min(1,(performance.now()-t0)/700);m.textContent='+'+fmt(Math.round(g*ease(k)));if(k<1&&m.isConnected)requestAnimationFrame(f);else SFX.cash&&SFX.cash()})()},RM.matches?0:600);
+  setTimeout(()=>{if(PZO&&PZO.pz===z)pzClose()},3000)}
 // pays and boosts; shared by the panel and the self-test's simulated players
 function pzDone(st,mult){const a=pzAnchor(st),x=st==='pallet'?a.x:a.x+ROW2.x,y=st==='pallet'?a.y:a.y+ROW2.y,m0=S.money;
   tkStreak=gT-tkLast<60?Math.min(5,tkStreak+1):0;tkLast=gT;
   const sp=(st==='pallet'&&specIs('bulk'))||(st==='truck'&&specIs('highway'))||(st==='port'&&specIs('port'))?2:1;
-  const gl=Math.round(Math.max(PZ_SECS[st]*S.rate,PZ_SECS[st]*.5*CM())*(mult||1)*(1+.06*tkStreak)*sp);if(gl>0){S.money+=gl;S.life=(S.life||0)+gl;pop(x,y,'+'+fmt(gl)+(sp>1?' ×2 city':''),TH.acc,30)}
+  const gl=Math.round(Math.max(PZ_SECS[st]*S.rate,PZ_SECS[st]*.5*CM())*(mult||1)*(1+.06*tkStreak)*sp);if(gl>0){S.money+=gl;S.life=(S.life||0)+gl;pop(x,y-90,'+'+fmt(gl)+(sp>1?' ×2 city':''),TH.acc,30)}// above the +50% speed chip
   flyCoins(x,y,6);tkBoost(st);stat('puzzles');stat('pz_'+st);task('tasks');SFX.perfect&&SFX.perfect();vib(25);burst(x,y,TH.acc,18,.9);
   if(st==='pallet')ccIf('wrap');if(st==='port'&&mult>1)ccIf('drop');if(curEv().id==='haul')evTokens(2,x,y);
   TK[st]=null;pop(x,y+30,'+50% speed','#fff',16);return S.money-m0}
@@ -1609,7 +1630,7 @@ $('#goal').addEventListener('click',goalShow);$('#sheetDim').addEventListener('c
 // Reputation is +10% income per point. Active player: about 25 min, then each city longer (about 1.5 h by city 5,
 // 2-4 h after); casual players and offline earnings spread this over days.
 const REPX=.1;// income per Reputation point
-const MOVE_EARLY=8,MOVE_LATE=5,MOVE_KNEE=4,MOVE_BUMP=1.04;// late x5 since v87 (was 4.6): cheaper crews for the 1-robot start sped up cities 6+; v105: milestone picks (the better bonus) made the active player about 1 min faster to city 6, so moves from city 6 on cost 4% more (flat, so later cities don't stretch)
+const MOVE_EARLY=8,MOVE_LATE=5,MOVE_KNEE=4,MOVE_BUMP=1.10;// late x5 since v87 (was 4.6): cheaper crews for the 1-robot start sped up cities 6+; v105: milestone picks (the better bonus) made the active player about 1 min faster to city 6, so moves from city 6 on cost 4% more (flat, so later cities don't stretch)
 const moveAt=()=>{const c=cityN();return Math.round(1.5e10*Math.pow(MOVE_EARLY,Math.min(c,MOVE_KNEE))*Math.pow(MOVE_LATE,Math.max(0,c-MOVE_KNEE))*(c>MOVE_KNEE?MOVE_BUMP:1))};
 const repGain=()=>Math.max(0,Math.floor(3*Math.sqrt((S.life||0)/moveAt())));
 function confirmMove(){if((S.life||0)<moveAt()||!lvl('truck'))return;const g=repGain();
@@ -1694,7 +1715,9 @@ let bulkQuiet=false,buyMode=1;
 const isBot=id=>id==='robot'||id==='prob'||id==='loader'||id==='crane';
 const costN=(u,n)=>{let c=0;for(let k=0;k<n;k++)c+=Math.round(u.base*upG(u,lvl(u.id)+k)*CM());return c};
 const multi=u=>isBot(u.id)||(u.max>1&&u.id!=='cust');
-function botN(u){const left=u.max-lvl(u.id);if(buyMode!=='max')return Math.max(1,Math.min(buyMode,left));let n=0,c=0;
+function botN(u){const left=u.max-lvl(u.id);
+  if(buyMode==='next'){if(!isBot(u.id))return 1;const l=lvl(u.id),m=MILESTONES.find(v=>v>l)||u.max;return Math.max(1,Math.min(m-l,left))}// up to the next crew milestone
+  if(buyMode!=='max')return Math.max(1,Math.min(buyMode,left));let n=0,c=0;
   while(n<left){const nc=Math.round(u.base*upG(u,lvl(u.id)+n)*CM());if(c+nc>S.money)break;c+=nc;n++}return Math.max(1,n)}
 function buyUp(id){const u=UPS.find(x=>x.id===id);if(!multi(u)){buy(id);return}const n=botN(u);if(isMaxed(u)||(u.req&&!lvl(u.req))||S.money<costN(u,n))return;
   bulkQuiet=true;try{for(let k=0;k<n;k++)buy(id)}finally{bulkQuiet=false}SFX.cash();refreshShop();updBar();updGoal();save()}
@@ -1719,17 +1742,8 @@ function buyAll(){let n=0,spent=0;bulkQuiet=true;
   refreshShop();updBar();updGoal();save();
   if(n){SFX.cash();toast('Bought '+n+' upgrade'+(n>1?'s':'')+' for '+fmt(spent)+'.')}else toast('Nothing more to buy right now (the goal bar’s next purchase is kept in reserve).')}
 
-// ---------- milestone picks (owner 2026-12-11, after the AI panel: late in a city there were no real choices)
-const msQ=[];
-function msIncWith(st,m,p){const k=st+'@'+m,S0=Object.assign({},S.mp||{});S.mp=Object.assign({},S0,{[k]:p});const v=chainIncome()*incomeMult()/tempMult()*60;S.mp=S0;return v}
-function msSet(st,m,p,nm){S.mp=Object.assign({},S.mp||{},{[st+'@'+m]:p});save();dockUpd&&dockUpd();toast('Milestone: '+m+' '+nm+'s! Their '+(p==='pay'?'pay':'speed')+' doubled.',4,1)}
-function msAsk(st,m,nm){if(TEST||(location.hash==='#sim'&&!/[?&]picks=1/.test(location.search))){msSet(st,m,msIncWith(st,m,'pay')>msIncWith(st,m,'speed')?'pay':'speed',nm);return}
-  msQ.push([st,m,nm]);if(msQ.length===1)msNext()}
-function msNext(){if(!msQ.length)return;if(!$('#modal').hidden||!$('#shop').hidden){setTimeout(msNext,600);return}const[st,m,nm]=msQ[0],nx=NEXT[st]||(st==='desk'?'pallet':null),
-    sp=msIncWith(st,m,'speed'),py=msIncWith(st,m,'pay'),to=st==='port'?'ship more':nx&&lvl(nx)?'send more to the '+STN[nx].toLowerCase():'work twice as fast';
-  const done=p=>{msQ.shift();msSet(st,m,p,nm);setTimeout(msNext,300)};
-  modal(m+' '+nm+'s: pick a bonus','<b>2× speed</b>: they work twice as fast and '+to+'. Income with it: '+fmt(sp)+'/min.<br><br><b>2× pay</b>: this area earns double for the same work'+(nx&&lvl(nx)?'; the '+STN[nx].toLowerCase()+' gets no extra':'')+'. Income with it: '+fmt(py)+'/min.',
-    [{t:'2× speed',fn:()=>done('speed')},{t:'2× pay',fn:()=>done('pay')}])}
+// owner 2026-12-11: no pay-or-speed choice any more; big milestones double speed (v105 picks removed)
+function msAsk(st,m,nm){toast('Milestone: '+m+' '+nm+'s! Their speed doubled.',4,1)}
 function buy(id){const u=UPS.find(x=>x.id===id),c=cost(u);if(S.money<c||isMaxed(u)||u.max===0||(u.req&&!lvl(u.req)))return;const ms0=msReached(lvl(id)),sk=Object.keys(ROB).find(k=>ROB[k]===id),sn0=sk?unitsN(sk):0;S.money-=c;S.up[id]=lvl(id)+1;
   if(sn0&&sk!=='desk'&&unitsN(sk)>sn0){const n=unitsN(sk)-1;BUILT[sk+n]=performance.now();setTimeout(()=>{toast(sk==='desk'?'New packing table built! See it on the Map.':'New '+({pallet:'pallet station',truck:'loading bay',port:'crane'})[sk]+' built! '+(n+1)+' working now.',4);if(!bulkQuiet)SFX.perfect()},200);if(view===sk||view==='all')confettiRain(30)}
   if(isBot(id)&&msReached(lvl(id))>ms0){const st=Object.keys(ROB).find(k=>ROB[k]===id),nm=st==='desk'?'packing robot':CHAIN[st].bot;const mx=MSX[msReached(lvl(id))-1];if(mx>=2){SFX.perfect();for(const m of BIGMS)if(lvl(id)>=m&&ms0<MILESTONES.indexOf(m)+1)msAsk(st,m,nm)}confettiRain(mx>=2?50:12);mark('ms_'+id+'_'+lvl(id))}if(!bulkQuiet)SFX.cash();task('buy');if(lvl(id)===1)mark(id);if(u.eq&&lvl(id)===1){BUILT[id]=performance.now();toast(u.n+' installed: '+(typeof u.d==='function'?u.d():u.d),4);confettiRain(20)}if(STAGES.includes(id)&&lvl(id)===1){openStage(id);NEWAREA[id]=gT}
@@ -1792,7 +1806,7 @@ function repairSave(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),num
   if(S.daily!=null&&(!obj(S.daily)||!Array.isArray(S.daily.tasks)||!S.daily.tasks.every(t=>obj(t)&&TASKS.some(x=>x.id===t.id))))delete S.daily;
   if(S.ev!=null){if(!obj(S.ev))delete S.ev;else{S.ev.r=num(S.ev.r,0);S.ev.c=num(S.ev.c,0)}}
   if(S.ads!=null&&!obj(S.ads))delete S.ads;if(S.cc!=null&&(!obj(S.cc)||!obj(S.cc.p)||!obj(S.cc.c)))delete S.cc;if(S.cc){for(const k in S.cc.p)S.cc.p[k]=Math.max(0,Math.floor(num(S.cc.p[k],0)));for(const k in S.cc.c)if(S.cc.c[k])S.cc.c[k]=1;else delete S.cc.c[k]}if(S.fb!=null&&(!obj(S.fb)||(S.fb.r!=null&&!obj(S.fb.r))||(S.fb.buy!=null&&!obj(S.fb.buy))))delete S.fb;if(S.vt!=null&&!obj(S.vt))delete S.vt;else if(S.vt)for(const k in S.vt)S.vt[k]=num(S.vt[k],0);S.shopN=Math.max(0,num(S.shopN,0));if(S.wip!=null&&!obj(S.wip))delete S.wip;if(S.iap&&S.iap.pass&&S.passUntil==null)S.passUntil=Date.now()+30*864e5;if(S.passUntil!=null)S.passUntil=num(S.passUntil,0);S.lm=Math.max(0,Math.min(3,Math.floor(num(S.lm,0))));if(S.freeGot!=null&&!obj(S.freeGot))delete S.freeGot;if(S.pendAway!=null)S.pendAway=Math.min(30*86400,Math.max(0,num(S.pendAway,0)));if(S.theme!=null&&!STORE.some(x=>x.id===S.theme))S.theme=null}
-const VERSION='2026-12-11t';
+const VERSION='2026-12-11v';
 function whatsNew(){if(TEST||S.seenVer===VERSION)return;if(S.tut<2||!$('#modal').hidden){setTimeout(whatsNew,3000);return}S.seenVer=VERSION;save();
   modal('What’s new','<ul style="margin:0 0 8px 18px;padding:0;text-align:left;line-height:1.45">'+
     '<li>Calmer: the slowest area is marked in amber and says how much it keeps up and what to hire next.</li>'+

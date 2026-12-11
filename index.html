@@ -184,8 +184,8 @@ body.tx2 #sheet>*,body.tx2 .shop>*,body.tx2 .mbox>*,body.tx2 #toast{zoom:1.12}bo
 #guide{position:absolute;z-index:10;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));pointer-events:none;display:none}#guide.on{display:block}
 #guide .gc{max-width:440px;margin:0 auto;background:#fff;color:var(--bg);font:500 14px/1.38 Rubik,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 5px 0 rgba(var(--sh),.35)}
 #guide .gc b{font-weight:700}#guide .gc p{margin:0}#guide .gc ul{margin:6px 0 0;padding:0;list-style:none}#guide .gc li{margin-top:2px}
-#guide .gc{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13.5px}#guide #gTxt{flex:1;min-width:0}#guide .gb{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}#guide .gb button{pointer-events:auto;min-height:36px;min-width:0;padding:0 12px;font-size:13px}
-#guide #gSkip{background:none;box-shadow:none;border:0;outline:0;color:#4A5A8A;padding:0 4px;min-height:30px;font-size:11.5px;font-weight:500;text-decoration:underline}#guide #gSkip:focus-visible{outline:2px solid var(--bg);border-radius:6px}#guide #gOk[hidden]{display:none}
+#guide .gc{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13.5px}#guide .gw{flex:1;min-width:0}#guide .gb:empty,#guide .gb:has(#gOk[hidden]){display:none}#guide .gb{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}#guide .gb button{pointer-events:auto;min-height:36px;min-width:0;padding:0 12px;font-size:13px}
+#guide #gSkip{pointer-events:auto;display:inline;background:none;box-shadow:none;border:0;outline:0;color:#4A5A8A;padding:10px 4px;margin:-10px -2px;min-height:0;min-width:0;font-size:11.5px;font-weight:500;text-decoration:underline;vertical-align:baseline;white-space:nowrap}#guide #gSkip:focus-visible{outline:2px solid var(--bg);border-radius:6px}#guide #gOk[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#gRing.on{animation:none;outline:3px solid rgba(var(--accR),.55);outline-offset:5px}#gRing{transition:none}}
 #dkGoal{flex:1;min-width:0;min-height:30px;height:30px;padding:0 10px;border-radius:15px;font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;box-shadow:none}
 #dkGoal::before{content:'🎯 '}#dkGoal.ready{background:var(--acc);color:var(--bg)}#dkGoal.ready::before{content:''}#dkGoal.new{animation:goalnew 1.2s ease-out}@keyframes goalnew{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:none}}
@@ -253,7 +253,7 @@ html.look-cardboard{color-scheme:light}
 <body>
 <div class="app">
   <div class="hud"><div class="money"><b id="money">$0</b><span id="rate">Pack orders to earn</span></div><button id="boostBtn" aria-label="Watch a short ad for 2× income for 10 minutes">▶ 2× 10 min</button><button id="shopBtn" aria-label="Shop: upgrades, daily, trophies and store">Shop</button></div>
-  <div id="toast" role="status"></div><div id="gRing" aria-hidden="true"></div><div id="guide" role="status"><div class="gc"><div id="gTxt"></div><div class="gb"><button id="gOk" hidden>Got it</button><button id="gSkip">Skip guide</button></div></div></div><button class="goal" id="goal"><span id="goalTxt">Pack your first order with no gaps</span><i><em id="goalBar"></em><b style="left:10%"></b><b style="left:30%"></b><b style="left:60%"></b></i></button>
+  <div id="toast" role="status"></div><div id="gRing" aria-hidden="true"></div><div id="guide" role="status"><div class="gc"><div class="gw"><span id="gTxt"></span> <button id="gSkip">Skip guide</button></div><div class="gb"><button id="gOk" hidden>Got it</button></div></div></div><button class="goal" id="goal"><span id="goalTxt">Pack your first order with no gaps</span><i><em id="goalBar"></em><b style="left:10%"></b><b style="left:30%"></b><b style="left:60%"></b></i></button>
   <div class="views"><button data-v="desk" aria-pressed="true">Desk</button><button data-v="pallet" aria-pressed="false">Pallets</button><button data-v="truck" aria-pressed="false">Trucks</button><button data-v="port" aria-pressed="false">Port</button><button data-v="all" aria-pressed="false">Map</button></div>
   <div class="stage"><canvas id="cv" aria-label="Warehouse floor"></canvas><button id="odBtn" hidden aria-label="Overdrive: all robots work 3× faster for a short time, then it recharges">⚡</button><div id="sheetDim"></div><div id="pz"></div><div id="start" hidden><div class="st-in"><h1>Shipshape</h1><p class="st-tag">Pack it. Stack it. Ship it worldwide.</p><div class="st-chain"><div><svg viewBox="0 0 48 48" width="46" height="46"><rect x="7" y="12" width="34" height="28" rx="4" fill="#D9A86C" stroke="#0E2470" stroke-width="3"/><rect x="21" y="12" width="6" height="28" fill="#FFF7E6"/></svg><b>Desk</b><span>you pack</span></div><i>›</i><div><svg viewBox="0 0 48 48" width="46" height="46"><rect x="5" y="36" width="38" height="6" fill="#8A5A2B" stroke="#0E2470" stroke-width="3"/><rect x="7" y="20" width="16" height="16" rx="2" fill="#D9A86C" stroke="#0E2470" stroke-width="3"/><rect x="25" y="20" width="16" height="16" rx="2" fill="#D9A86C" stroke="#0E2470" stroke-width="3"/><rect x="16" y="6" width="16" height="14" rx="2" fill="#C98A4B" stroke="#0E2470" stroke-width="3"/></svg><b>Pallets</b><span>12 boxes</span></div><i>›</i><div><svg viewBox="0 0 48 48" width="46" height="46"><rect x="3" y="12" width="28" height="22" rx="3" fill="#D7DEEA" stroke="#0E2470" stroke-width="3"/><rect x="31" y="18" width="13" height="16" rx="4" fill="#FFD447" stroke="#0E2470" stroke-width="3"/><circle cx="12" cy="37" r="5" fill="#0E2470"/><circle cx="36" cy="37" r="5" fill="#0E2470"/></svg><b>Trucks</b><span>8 pallets</span></div><i>›</i><div><svg viewBox="0 0 48 48" width="46" height="46"><rect x="9" y="14" width="12" height="9" fill="#3B82F6" stroke="#0E2470" stroke-width="2.5"/><rect x="21" y="14" width="12" height="9" fill="#E5484D" stroke="#0E2470" stroke-width="2.5"/><path d="M3 24 H45 L39 38 H8 Z" fill="#C0392B" stroke="#0E2470" stroke-width="3" stroke-linejoin="round"/><path d="M4 44 q5 -4 10 0 t10 0 t10 0 t10 0" stroke="#9FE7FF" stroke-width="3" fill="none"/></svg><b>Ships</b><span>6 trucks</span></div></div><p class="st-how">Robots copy how you pack. Each stage turns what the last one makes into something worth more. Your job: special orders, quick tasks and the upgrades.</p><button id="stGo" class="hot">Start</button><button id="stTxt" style="margin-top:8px;background:transparent">Text size: Normal</button></div></div><div id="fly"></div><div class="shop" id="shop" hidden></div></div>
   <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><h2 id="mTitle"></h2><p id="mBody"></p><div class="mbar" id="mBar"></div></div></div>
@@ -485,7 +485,7 @@ let toastT=0;let tipQ=[],tipGap=20;function tip(id,t,secs){S.tips=S.tips&&typeof
 let toastQ=[],toastShown=0,lastTap=0;addEventListener('pointerdown',()=>{lastTap=performance.now()},true);
 function toast(m,sec,hi){const now=performance.now(),inShop=!$('#shop').hidden&&now-lastTap>500;
   if(hi&&!inShop){showToast(m,sec);return}
-  if(inShop||$('#guide').classList.contains('on')||(toastT>0&&now-toastShown<2500)){if(!toastQ.some(q=>q[0]===m)&&toastQ.length<3)toastQ.push([m,sec]);return}showToast(m,sec)}
+  if(inShop||guideNew(3)||(toastT>0&&now-toastShown<2500)){if(!toastQ.some(q=>q[0]===m)&&toastQ.length<3)toastQ.push([m,sec]);return}showToast(m,sec)}
 function showToast(m,sec){const t=$('#toast'),gc=$('#guide');t.style.top=!$('#shop').hidden?'':gc&&gc.classList.contains('on')&&gKey!=='map'?(gc.offsetTop+gc.offsetHeight+6)+'px':$('.views').offsetTop+'px';t.textContent=m;t.classList.add('on');toastT=sec||3;toastShown=performance.now()}
 const iap=id=>!!(S.iap&&S.iap[id])&&(id!=='pass'||S.passUntil==null||S.passUntil>Date.now());
 const owns=id=>{const it=STORE.find(x=>x.id===id);return iap(id)||!!(it&&it.free&&it.free())};
@@ -1030,27 +1030,28 @@ function guideStep(){const g=goal();
   const id=g.id;if(!id)return null;const u=UPS.find(x=>x.id===id),k=id==='robot'&&lvl('robot')>0?'robot3':id;if(!u||!GD[k])return null;
   const act=S.money>=g.c,on=STAGES.includes(id)?view===id:dockPicks(view).includes(id);
   return{k,el:on?tileEl(id):tabEl(STAGES.includes(id)?id:u.st),act,c:g.c}}
-let gKey='',gShowT=0,gActT=0,gHtml='',gOkId='',gLast={h:'',k:'',t:0};
+let gKey='',gActT=0,gHtml='',gOkId='',gCid='',gAge=0;
+// a card that just went up (or just became doable) gets the screen to itself for a few seconds
+const guideNew=s=>$('#guide').classList.contains('on')&&gAge<s;
 function guideTick(dt){const el=$('#guide'),ring=$('#gRing');if(!el||!ring)return;
   const hide=()=>{el.classList.remove('on');ring.classList.remove('on','dim')};
   if(!guideOn()||!$('#modal').hidden||!$('#shop').hidden||sheetOn||!$('#start').hidden||BUILD||PZO){hide();return}
   S.gx=S.gx&&typeof S.gx==='object'?S.gx:{};let html='',tgt=null,dim=false;gOkId='';
   const x=GX.find(e=>!S.gx[e[0]]&&e[1]());
-  const pzw=!x&&!S.gx.pz&&STAGES.find(a=>TK[a]&&TK[a].t<15);
+  const st=x?null:guideStep();
+  // the first puzzle's card stays until a puzzle is opened, but a step that can be done now takes over after 15 s,
+  // so ignoring the (optional) puzzle never hides the main goal
+  const pzw=!x&&!S.gx.pz&&STAGES.find(a=>TK[a]&&(TK[a].t<15||!(st&&st.act)));
   if(x){html=x[3];tgt=x[2]();gOkId=x[0];if(x[0]==='flow'){S.tips=S.tips||{};S.tips.hb=1}}
   else if(pzw){gKey='pz';if(view===pzw)html='Tap the pile, then drag the pieces in. Skipping is free.';else{html='A <b>puzzle</b> is ready. Tap '+AREA_TAG[pzw]+'.';tgt=tabEl(pzw)}}
-  else{const st=guideStep();if(st){if(st.k!==gKey){gKey=st.k;gShowT=7;gActT=0}
-      // each line shows once (AI panel v101); the early "not yet" showing and the "do it now" card each get their own time
-      S.ga=S.ga&&typeof S.ga==='object'?S.ga:{};S.gp=S.gp&&typeof S.gp==='object'?S.gp:{};const always=st.k==='map'||st.k==='pack';
-      if(st.act){gActT+=dt;tgt=st.el||null;if(always||(S.ga[st.k]||0)<10){html=GD[st.k];S.ga[st.k]=(S.ga[st.k]||0)+dt;dim=!!tgt&&gActT<4}}
-      else if(gShowT>0&&(always||(S.gp[st.k]||0)<7)){html=GD[st.k]+(st.c!=null?' Costs '+fmt(st.c)+'.':'');S.gp[st.k]=(S.gp[st.k]||0)+dt}}
-    else gKey=''}
-  gShowT-=dt;
-  if(html){if(html!==gLast.h)gLast={h:html,k:gKey,t:0};gLast.t+=dt}
-  else if(gLast.h&&gLast.k===gKey&&gLast.t<5){gLast.t+=dt;html=gLast.h}
+  else if(st){if(st.k!==gKey){gKey=st.k;gActT=0}
+    if(st.act){gActT+=dt;tgt=st.el||null;html=GD[st.k];dim=!!tgt&&gActT<4}
+    else html=GD[st.k]+(st.c!=null?' Costs '+fmt(st.c)+'.':'')}
+  else gKey='';
+  const cid=html?(gOkId||gKey+(st&&st.act?'!':'')):'';if(cid!==gCid){gCid=cid;gAge=0}else gAge+=dt;
   if(!html&&!tgt){hide();return}
   if(html){if(html!==gHtml){gHtml=html;$('#gTxt').innerHTML=html}
-    $('#gOk').hidden=!gOkId;el.classList.add('on');const sg=$('.stage');el.style.top=(!gOkId&&gKey==='map'?sg.offsetTop+sg.offsetHeight-el.offsetHeight-8:sg.offsetTop+8)+'px'}
+    $('#gOk').hidden=!gOkId;el.classList.add('on');const sg=$('.stage'),od=$('#odBtn'),odOn=od&&!od.hidden&&od.offsetParent&&!(!gOkId&&gKey==='map');el.style.right=odOn?Math.max(18,$('.app').getBoundingClientRect().right-od.getBoundingClientRect().left+6)+'px':'';el.style.top=(!gOkId&&gKey==='map'?sg.offsetTop+sg.offsetHeight-el.offsetHeight-8:sg.offsetTop+8)+'px'}
   else el.classList.remove('on');
   if(tgt&&tgt.offsetParent){const a=$('.app').getBoundingClientRect(),r=tgt.getBoundingClientRect();
     ring.style.left=(r.left-a.left-4)+'px';ring.style.top=(r.top-a.top-4)+'px';ring.style.width=(r.width+8)+'px';ring.style.height=(r.height+8)+'px';
@@ -1729,10 +1730,10 @@ let DPRCAP=matchMedia('(pointer: coarse)').matches?2:2.5;function fitCanvas(){DP
 const sizer=new ResizeObserver(fitCanvas);sizer.observe(cv);
 let last=performance.now();
 let dispM=0,dispTxt='';
-function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){S.played=(S.played||0)+dt;if(!S.fbAsk&&!S.fb&&!TEST&&S.played>=1800){S.fbAsk=1;toast('Thanks for playing 30 minutes! Quick feedback takes 2 minutes: Shop > Upgrades > Testing tools.',6)}S.vt=S.vt||{};S.vt[view]=(S.vt[view]||0)+dt}if(speed!==1)S.usedSpeed=1;guideTick(dt);document.body.classList.toggle('focus',!!PZO||$('#guide').classList.contains('on'));
+function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){S.played=(S.played||0)+dt;if(!S.fbAsk&&!S.fb&&!TEST&&S.played>=1800){S.fbAsk=1;toast('Thanks for playing 30 minutes! Quick feedback takes 2 minutes: Shop > Upgrades > Testing tools.',6)}S.vt=S.vt||{};S.vt[view]=(S.vt[view]||0)+dt}if(speed!==1)S.usedSpeed=1;guideTick(dt);document.body.classList.toggle('focus',!!PZO||guideNew(4));
   if(W>0&&H>0){updCam(dt);update(dt*speed);draw(dt)}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}
-  if(toastQ.length&&$('#shop').hidden&&!$('#guide').classList.contains('on')&&(toastT<=0||performance.now()-toastShown>2500)){const[m,sec]=toastQ.shift();showToast(m,sec)}
+  if(toastQ.length&&$('#shop').hidden&&!guideNew(3)&&(toastT<=0||performance.now()-toastShown>2500)){const[m,sec]=toastQ.shift();showToast(m,sec)}
   {const d=S.money-dispM;dispM=d<0||Math.abs(d)<1||RM.matches?S.money:dispM+d*Math.min(1,dt*6);const t=fmt(dispM);if(t!==dispTxt){dispTxt=t;$('#money').textContent=t}}
   uiT-=dt;if(uiT<=0){uiT=.25;$('#rate').textContent=frenzy()?'FRENZY ×5 for '+Math.ceil((S.frenzyUntil-Date.now())/1e3)+'s':S.rate>.05?'Robots: '+fmt(S.rate*60*tempMult())+'/min'+((S.rep||0)>0&&Date.now()-(S.arrT||0)<90e3?' · +'+Math.round(S.rep*REPX*100)+'% kept':' ⓘ'):R.length?'Robots warming up':'Pack orders to earn';
     {const pc=claimPct(),n=claimCounts().all,sb=$('#shopBtn');sb.classList.toggle('gain',pc>0);sb.classList.toggle('claim',pc>0);if(pc)sb.dataset.n='+'+pc+'%';else if(n)sb.dataset.n=n;else delete sb.dataset.n}$('#shopBtn').classList.toggle('hot',claimable()||UPS.some(u=>u.max>0&&!isMaxed(u)&&!(u.req&&!lvl(u.req))&&S.money>=cost(u)));
@@ -1767,7 +1768,7 @@ function repairSave(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),num
   if(S.daily!=null&&(!obj(S.daily)||!Array.isArray(S.daily.tasks)||!S.daily.tasks.every(t=>obj(t)&&TASKS.some(x=>x.id===t.id))))delete S.daily;
   if(S.ev!=null){if(!obj(S.ev))delete S.ev;else{S.ev.r=num(S.ev.r,0);S.ev.c=num(S.ev.c,0)}}
   if(S.ads!=null&&!obj(S.ads))delete S.ads;if(S.cc!=null&&(!obj(S.cc)||!obj(S.cc.p)||!obj(S.cc.c)))delete S.cc;if(S.cc){for(const k in S.cc.p)S.cc.p[k]=Math.max(0,Math.floor(num(S.cc.p[k],0)));for(const k in S.cc.c)if(S.cc.c[k])S.cc.c[k]=1;else delete S.cc.c[k]}if(S.fb!=null&&(!obj(S.fb)||(S.fb.r!=null&&!obj(S.fb.r))||(S.fb.buy!=null&&!obj(S.fb.buy))))delete S.fb;if(S.vt!=null&&!obj(S.vt))delete S.vt;else if(S.vt)for(const k in S.vt)S.vt[k]=num(S.vt[k],0);S.shopN=Math.max(0,num(S.shopN,0));if(S.wip!=null&&!obj(S.wip))delete S.wip;if(S.iap&&S.iap.pass&&S.passUntil==null)S.passUntil=Date.now()+30*864e5;if(S.passUntil!=null)S.passUntil=num(S.passUntil,0);S.lm=Math.max(0,Math.min(3,Math.floor(num(S.lm,0))));if(S.freeGot!=null&&!obj(S.freeGot))delete S.freeGot;if(S.pendAway!=null)S.pendAway=Math.min(30*86400,Math.max(0,num(S.pendAway,0)));if(S.theme!=null&&!STORE.some(x=>x.id===S.theme))S.theme=null}
-const VERSION='2026-12-11q';
+const VERSION='2026-12-11s';
 function whatsNew(){if(TEST||S.seenVer===VERSION)return;if(S.tut<2||!$('#modal').hidden){setTimeout(whatsNew,3000);return}S.seenVer=VERSION;save();
   modal('What’s new','<ul style="margin:0 0 8px 18px;padding:0;text-align:left;line-height:1.45">'+
     '<li>Calmer: the slowest area is marked in amber and says how much it keeps up and what to hire next.</li>'+
@@ -1942,7 +1943,7 @@ function selfTest(){let ST;try{ST=JSON.parse(sessionStorage.getItem('ztz.st')||'
   modal('Self-test: '+res.filter(x=>x).length+' of '+res.length+' passed','<textarea readonly style="width:100%;height:230px;font:12px/1.4 monospace">'+txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>',
     [{t:'Copy',hot:1,keep:1,fn:()=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copied.'),()=>toast('Copy was blocked: select the text and copy it.'))}catch(e){toast('Copy was blocked: select the text and copy it.')}}},{t:'Back to my game',fn:()=>{location.hash='';location.reload()}}])}
 // ---------- pacing test hook (only with #sim in the address): an automated active player for balancing runs
-if(location.hash==='#sim'||TEST)window.__sim={get S(){return S},get D(){return D},get cam(){return cam},boxRect,get CS(){return CS},get view(){return view},SPECS,spec,ladderPuzzle,area,
+if(location.hash==='#sim'||TEST)window.__sim={toast,get S(){return S},get D(){return D},get cam(){return cam},boxRect,get CS(){return CS},get view(){return view},SPECS,spec,ladderPuzzle,area,
   tables:()=>({EVENTS,TROPHIES,PERKS,CITIES,CONTRACTS,STORE,CLAIMS,MOVE_EARLY,MOVE_LATE,MOVE_KNEE,RUSHW,VERSION}),
   gold:()=>GOLD?goldPos():null,spawnGold:()=>{goldT=0},boxRect,dims,CS,update,goal,buy,moveCity,moveAt,lvl,go,UPS,cost,isMaxed,loadOrder,ORDERS,get robots(){return [robotsOn('desk'),robotsOn('pallet'),robotsOn('truck'),robotsOn('port')]},get ch(){return S.ch},bestNext,autoBuy(){const g=goal();if(g.id&&S.money>=g.c){buy(g.id);return}const bn=bestNext(),u=bn&&UPS.find(x=>x.id===bn);if(u&&S.money>=cost(u)*1.5){buy(bn);return}const c=UPS.filter(u=>u.max>0&&!isMaxed(u)&&!(u.req&&!lvl(u.req))).map(u=>[u,cost(u)]).sort((a,b)=>a[1]-b[1])[0];if(c&&S.money>=c[1]*3)buy(c[0].id)},get TK(){return TK},get PZO(){return PZO},pzOpen,pzMake,applyTxt,rowTickets,startBuild,get building(){return BUILD},sheet:o=>typeof sheetOpen==='function'?sheetOpen(o):null,taskDown,taskMove,taskUp,craneX,chainIncome,holdingBack,stageStats,robotsOn,CHAIN,get Q(){return Q},dailyPuzzle,solve,BOX,ITEMS,pScr,fp,
   pack(){if(!D.order||D.seal>=0)return;const o=ORDERS[D.order.t],B=BOX[D.box],sol=solve(B,[],o.items);if(!sol)return;const used=new Set();

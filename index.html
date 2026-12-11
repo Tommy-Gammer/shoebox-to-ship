@@ -171,6 +171,13 @@ body.tx2 #sheet>*,body.tx2 .shop>*,body.tx2 .mbox>*,body.tx2 #toast{zoom:1.12}bo
 #crateFx .cf-s{font:600 14px Rubik,sans-serif;opacity:.9}#crateFx #cfGo{margin-top:10px;min-width:160px;min-height:46px;opacity:0;transition:opacity .3s .5s}#crateFx.open #cfGo{opacity:1}
 @media(prefers-reduced-motion:reduce){#crateFx .cf-box,#crateFx.open .cf-coin,#crateFx .cf-g.pop,#shopBtn.claim[data-n]::after{animation:none}#crateFx .cf-lid,#crateFx .cf-rays{transition:none}}
 .tester #boostBtn,.tester .tools .dev{display:none}
+.bar{display:none!important}.goal{display:none!important}
+#deskBtns{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:4;display:none;flex-direction:column;gap:8px}#deskBtns.on{display:flex}
+#deskBtns button{width:46px;height:46px;min-width:0;min-height:0;padding:0;border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 rgba(10,22,70,.35)}
+#deskBtns button b{font-size:17px}#deskBtns button small{font:700 9px Rubik,sans-serif;opacity:.85;margin-top:1px}#deskBtns button:disabled{opacity:.45}
+#dkGoal{flex:1;min-width:0;min-height:30px;height:30px;padding:0 10px;border-radius:15px;font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;box-shadow:none}
+#dkGoal::before{content:'🎯 '}#dkGoal.ready{background:#FFD447;color:#16328F}#dkGoal.ready::before{content:''}#dkGoal.new{animation:goalnew 1.2s ease-out}@keyframes goalnew{0%,40%{box-shadow:0 0 0 3px #FFD447}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){#dkGoal.new{animation:none}}
 </style>
 </head>
 <body>
@@ -378,7 +385,7 @@ function drawFx(dt){for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;if(p.l>=
     T(g.s>1?'PERFECT ×'+g.s:'PERFECT!',0,2,g.s>1?30:34,'#E5484D');X.restore()}
   for(let i=RINGS.length-1;i>=0;i--){const g=RINGS[i];g.l+=dt;if(g.l>=g.m){RINGS.splice(i,1);continue}const k=g.l/g.m;X.beginPath();X.arc(g.x,g.y,12+k*70,0,7);X.strokeStyle=`rgba(255,255,255,${(1-k)*.9})`;X.lineWidth=5*(1-k)+1;X.stroke()}
   for(let i=F.length-1;i>=0;i--){const f=F[i];f.l+=dt;if(f.l>=1.3){F.splice(i,1);continue}const k=RM.matches?1:back(Math.min(1,f.l/.22));X.save();X.globalAlpha=f.l>1?1-(f.l-1)/.3:1;X.translate(f.x,f.y-(RM.matches?0:f.l*30));X.scale(k,k);T(f.t,0,0,f.size,f.c);X.restore()}}
-let toastT=0;let tipQ=[];function tip(id,t,secs){S.tips=S.tips&&typeof S.tips==='object'?S.tips:{};if(S.tips[id])return;S.tips[id]=1;tipQ.push([t,secs||6])}
+let toastT=0;let tipQ=[],tipGap=20;function tip(id,t,secs){S.tips=S.tips&&typeof S.tips==='object'?S.tips:{};if(S.tips[id])return;S.tips[id]=1;tipQ.push([t,secs||6])}
 // one message at a time: a new one waits its turn (at least 1.2 s each); while the Shop is open only messages from
 // your own taps there show, the game's own messages wait until you close it (panel v87: messages covered the Shop)
 let toastQ=[],toastShown=0,lastTap=0;addEventListener('pointerdown',()=>{lastTap=performance.now()},true);
@@ -598,7 +605,7 @@ const AREAS={desk:{x:210,y:352,w:436,h:730},pallet:{x:730,y:352,w:436,h:730},tru
 let view='desk',cam={x:210,y:352,s:1},camT=null;
 const target=v=>{let a=AREAS[v];if(v==='all'){if(lvl('pallet')){const k=S.lm||0,x0=stnN('desk')>1?-300:-30,x1=k>=1?1200:970,y0=k>=3?-340:-133,y1=k>=2?1880:1697;a={x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0}}else a={x:470,y:330,w:1000,h:900}}return{x:a.x,y:a.y,s:Math.min(W/a.w,H/a.h)}};
 const toW=(sx,sy)=>({x:(sx-W/2)/cam.s+cam.x,y:(sy-H/2)/cam.s+cam.y});
-function go(v){if(v===view&&!camT)return;cancelDrag();camT={from:{x:cam.x,y:cam.y,s:cam.s},t:0,dip:view!=='all'&&v!=='all'?1:0};view=v;
+function go(v){if(v==='desk'&&S.mapIntro){S.mapIntro=0;save()}if(v===view&&!camT)return;cancelDrag();camT={from:{x:cam.x,y:cam.y,s:cam.s},t:0,dip:view!=='all'&&v!=='all'?1:0};view=v;
   $$('.views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));updBar()}
 function updCam(dt){const tg=target(view);if(camT){camT.t=Math.min(1,camT.t+dt/(RM.matches?.01:.95));const k=easeIO(camT.t);cam.x=lerp(camT.from.x,tg.x,k);cam.y=lerp(camT.from.y,tg.y,k);cam.s=lerp(camT.from.s,tg.s,k)*(1-.6*camT.dip*Math.sin(Math.PI*k));if(camT.t>=1)camT=null}else cam={x:tg.x,y:tg.y,s:tg.s}}
 
@@ -634,8 +641,7 @@ function spDone(res,r){const t=spTier(),d=spDef(t),fast=d.kind==='rush'&&res.w<6
 function finishSeal(){const res=D.res,r=boxRect();if(!res.daily&&!res.ladder){const a=collect(D.items.map(i=>i.k));if(a)pop(BX,r.y+r.h+22,'+'+a+' set item'+(a>1?'s':''),'#9BF0B4',18)}if(res.ladder&&res.perfect){S.lad=(S.lad||0)+1;const n=S.lad;const lb=n%5===0?taskReward():0;if(lb){S.money+=lb;S.life=(S.life||0)+lb}setTimeout(()=>{toast('Puzzle ladder level '+n+' done!'+(lb?' Bonus '+fmt(lb)+'.':'')+' Level '+(n+1)+' is waiting in Shop > Daily.',4);stat('ladder')},400);refreshLadder()}if(res.daily&&res.perfect&&dpzOpen()&&res.dkey===today()){S.dpz={day:today()};const g=taskReward()*3;S.money+=g;S.life=(S.life||0)+g;setTimeout(()=>{toast('Puzzle of the day solved! +'+fmt(g)+'. A new one tomorrow.',4);SFX.perfect()},400)}if(res.special)spDone(res,r);else{earn(res.pay,BX,r.y-24);flyCoins(BX,r.y,res.perfect?6:3)}if(res.perfect&&specIs('craft')&&!res.daily)pop(BX,r.y-58,'Craft city ×2','#FFD447',20);SFX.cash();task('orders');stat('orders');if(res.perfect){task('perfect');stat('perfect');ccAdd('perfect');mark('first perfect fit')}if(res.gift&&curEv().id==='gift')evTokens(res.perfect?3:1,BX,BY+90);if(curEv().id==='perfect'&&res.perfect)evTokens(1+(res.streak%5===0?3:0),BX,BY+90);if(D.order&&D.order.rush){task('rush');if(curEv().id==='rush'&&!res.daily)evTokens((D.order.w||0)<RUSHW?4:2,BX,BY+90)}
   if(res.perfect){if(res.streak>1)SFX.streak(res.streak);else SFX.perfect();capFx();STAMPS.push({x:BX,y:BY-10,t:0,s:res.streak});setTimeout(()=>{SFX.stamp();vib(15)},110);burst(BX,BY,'#FFD447',26,1.2);burst(BX,BY,'#ffffff',14,1);pop(BX,BY+52,res.streak>1?'+'+Math.min(5,res.streak-1)*10+'% streak bonus':'×1.5 pay','#ffffff',20)}
   if(res.perfect&&S.tut<3)S.tut++;
-  if(S.tut===1&&res.perfect)toast('Perfect fit: no gaps pays 1.5×. Here comes another order.');
-  else if(res.np)toast(res.first?(lvl('robot')?'Plan saved: robots can now pack '+res.name+'.':'Plan saved. A packing robot will repeat it.'):'New best plan! Robots copy it from now on.');
+  if(res.np&&res.first&&!(S.tips||{}).plan){S.tips=S.tips||{};S.tips.plan=1;toast('Plan saved: robots will repeat it.')}
   burst(BX,BY,'#D9A86C',10,.6);emitBox(D.box,BX,712,false);D.order=null;D.seal=-1;D.res=null;nextOrder()}
 function itemSnap(d){const it=d.it,[w,h]=dims(it),br=boxRect(),B=BOX[D.box],fx=(d.wx-w*CS/2-br.x)/CS,fy=(d.wy-d.lift-h*CS/2-br.y)/CS;let best=null,bd=1.1;
   for(let gy=0;gy<=B.h-h;gy++)for(let gx=0;gx<=B.w-w;gx++){const dd=Math.hypot(gx-fx,gy-fy);if(dd<bd&&canPlace(it,gx,gy)){bd=dd;best={x:gx,y:gy}}}return best}
@@ -758,6 +764,10 @@ function drawBot(x,y,col,ph,busy){const m=!RM.matches,a=busy&&m?Math.sin(ph):0,b
   if(blink){X.fillRect(x-8,y,6,2);X.fillRect(x+2,y,6,2)}else{X.beginPath();X.arc(x-5,y,3,0,7);X.arc(x+5,y,3,0,7);X.fill()}
   X.strokeStyle='#0E2470';X.lineWidth=5;X.lineCap='round';X.beginPath();X.moveTo(x+15,y+5);X.lineTo(x+24+a*4,y+12+a*6);X.stroke();X.restore()}
 // under the lanes: one little robot per packing robot (up to 8, then +N) and the count; a new hire drops in
+// the first look at the map: the desk pulses and one line says what to do (the other areas show what is coming)
+function mapIntroFx(){if(!S.mapIntro||view!=='all')return;const p=pulse();X.strokeStyle=`rgba(255,212,71,${.45+.55*p})`;X.lineWidth=14;rr(-14,-18,448,756,34);X.stroke();
+  X.fillStyle='#FFD447';rr(-30,-156,480,104,28);X.fill();X.strokeStyle='#0E2470';X.lineWidth=6;X.stroke();T('Tap the desk to start',210,-104,40,'#16328F',{keep:1,st:0,max:440});
+  X.fillStyle='#FFD447';X.beginPath();X.moveTo(190,-56);X.lineTo(230,-56);X.lineTo(210,-26+(RM.matches?0:p*8));X.closePath();X.fill()}
 function deskCrew(){const n=robotsOn('desk');if(!R.length||n<1)return;const tm=performance.now()/1000,col=tierCol(n,'#FFD447'),vis=Math.min(6,n),y=74;
   if(lastN.desk!=null&&n>lastN.desk)for(let i=Math.min(6,lastN.desk);i<vis;i++)HIRES.push({st:'desk',i,t:0});lastN.desk=n;
   X.fillStyle='rgba(10,22,70,.45)';rr(10,63,400,23,11);X.fill();
@@ -841,8 +851,8 @@ function tileTip(id){const u=UPS.find(x=>x.id===id);if(!u)return'';const l=lvl(i
 let tipT=0;function showTip(id){const el=$('#dkTip');if(!el)return;el.innerHTML=tileTip(id);el.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>el.classList.remove('on'),4000)}
 let dockOn=false,dockKey='';
 function dockBuild(){const el=$('#dock');if(!el)return false;el.hidden=false;if(dockOn)return true;dockOn=true;
-  el.innerHTML='<div class="dh"><b id="dkName"></b><span id="dkRate"></span><button id="dkMode" aria-label="How many to buy at once">×1</button></div><div class="tiles" id="dkTiles"></div><div id="dkTip" role="status"></div>';
-  $('#dkMode').addEventListener('click',()=>{buyMode=buyMode===1?10:buyMode===10?'max':1;dockUpd();spUpd()});
+  el.innerHTML='<div class="dh"><b id="dkName"></b><span id="dkRate"></span><button id="dkGoal" aria-label="Next goal"></button><button id="dkMode" aria-label="How many to buy at once">×1</button></div><div class="tiles" id="dkTiles"></div><div id="dkTip" role="status"></div>';
+  $('#dkMode').addEventListener('click',()=>{buyMode=buyMode===1?10:buyMode===10?'max':1;dockUpd();spUpd()});$('#dkGoal').addEventListener('click',goalShow);
   let hold=0,held=false;const T0=$('#dkTiles');
   T0.addEventListener('pointerdown',e=>{const b=e.target.closest('.dr button');held=false;clearTimeout(hold);if(b&&b.dataset.id)hold=setTimeout(()=>{held=true;showTip(b.dataset.id)},450)});
   for(const ev of ['pointerup','pointercancel','pointerleave'])T0.addEventListener(ev,()=>clearTimeout(hold));
@@ -854,6 +864,7 @@ const setTx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
 function dockUpd(){if(!dockBuild())return;const st=view,best=bestNext(),picks=dockPicks(st);
   $('#dkName').textContent=st==='all'?'Best buys':AREA_TAG[st];{const r=hdrRate(st);if($('#dkRate').textContent!==r)$('#dkRate').textContent=r}
   {const t=buyMode==='max'?'Max':'×'+buyMode;if($('#dkMode').textContent!==t)$('#dkMode').textContent=t}
+  {const g=goal(),e=$('#dkGoal'),t=goalChip(g);if(e.textContent!==t)e.textContent=t;e.classList.toggle('ready',!!(g.claim||(g.life&&(S.life||0)>=g.c)));e.setAttribute('aria-label','Next goal: '+g.t.replace(/^Goal: /,''))}
   const box=$('#dkTiles'),key=st+'|'+picks.join(',');
   if(key!==dockKey){const newView=dockKey.split('|')[0]!==st;dockKey=key;
     box.innerHTML=picks.map(id=>{const wide=STAGES.includes(id)||id==='_max';
@@ -876,6 +887,9 @@ function dockUpd(){if(!dockBuild())return;const st=view,best=bestNext(),picks=do
     {const e=row.querySelector('.tn');if(e.textContent!==nm){e.textContent=nm;e.style.fontSize='';for(const f of [10,9.5,9])if(e.scrollWidth>e.clientWidth+1)e.style.fontSize=f+'px'}}{const e=row.querySelector('.tg');if(e.textContent!==gn){e.textContent=gn;e.style.fontSize='';for(const f of [9.5,9])if(e.scrollWidth>e.clientWidth+1)e.style.fontSize=f+'px'}}setTx(row.querySelector('.tp'),pr);
     if(b.getAttribute('aria-label')!==lab)b.setAttribute('aria-label',lab);
     b.disabled=false;b.classList.toggle('off',dis);b.setAttribute('aria-disabled',String(dis));b.classList.toggle('hot',!dis);b.classList.toggle('best',!dis&&(best===id||STAGES.includes(id)))})}
+// the goal in a few words, with its progress
+function goalChip(g){const t=g.t.replace(/^Goal: /,'').replace(/ \((2× speed|\+\d+% speed|\+10% income)\)/,'');if(g.claim)return'Claim +'+g.claim+'% · Shop';if(g.cnt)return t+' · '+g.cnt[0]+'/'+g.cnt[1];
+  if(g.life&&(S.life||0)>=g.c)return'Move: '+cityName(cityN()+1)+' ›';return t+(g.c!=null&&!g.life&&!g.lmk?(S.money>=g.c?' ✓':''):'')}
 function dockFlash(id){const row=[...$$('#dock .dr')].find(r=>{const b=r.querySelector('button');return b&&b.dataset.id===id});
   if(row){const box=$('#dkTiles');if(box){const L=row.offsetLeft,R=L+row.offsetWidth;if(L<box.scrollLeft||R>box.scrollLeft+box.clientWidth)box.scrollLeft=L-6}row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash')}}
 function goalShow(){const g=goal();if(g.claim){openShop('troph');return}if(g.lmk){go('all');return}if(g.life){if((S.life||0)>=g.c)confirmMove();else go('all');return}const gid=g.id||g.gid;if(!gid){go('desk');return}
@@ -1151,7 +1165,7 @@ function update(dt){
     const kn=knownTypes();
     if(spOn()&&!Q.some(isSp)&&!isSp(D.order)&&!(S.spWait>0)){refreshSpecial();Q.unshift({t:SPI,rush:false});tip('sp','Purple = special order: only you can pack it, and it pays big.',6)}
     if(kn.length&&R.length&&Q.filter(o=>!o.rush&&!o.gift&&planFor(o)).length<R.length){if(Q.length>=9){const k=Q.findIndex(o=>!o.rush&&!isSp(o)&&!planFor(o));if(k>=0)Q.splice(k,1)}if(Q.length<10)Q.push({t:kn[Math.floor(Math.random()*kn.length)],rush:false})}}
-  if(lvl('robot')||((curEv().id==='rush'||specIs('express'))&&S.tut>=2)){rushT+=dt;if(rushT>(curEv().id==='rush'?20:specIs('express')?25:40)&&!Q.some(o=>o.rush)&&!(D.order&&D.order.rush)&&Q.length<10){Q.push({t:pickOrder(),rush:true,gift:curEv().id==='gift'&&Math.random()<.25});rushT=0;if(S.rushTips<2&&view==='desk'){S.rushTips++;toast('Rush order: only you can pack it, for 3× pay.')}}}
+  if(lvl('robot')||((curEv().id==='rush'||specIs('express'))&&S.tut>=2)){rushT+=dt;if(rushT>(curEv().id==='rush'?20:specIs('express')?25:40)&&!Q.some(o=>o.rush)&&!(D.order&&D.order.rush)&&Q.length<10){Q.push({t:pickOrder(),rush:true,gift:curEv().id==='gift'&&Math.random()<.25});rushT=0;if(S.rushTips<1&&view==='desk'){S.rushTips++;toast('Rush order: only you can pack it, for 3× pay.')}}}
   if(!D.order&&D.seal<0){if(!Q.length)Q.push({t:pickOrder(),rush:false,gift:curEv().id==='gift'&&Math.random()<.25});nextOrder()}
   if(D.seal>=0){D.seal+=dt;if(D.seal>=1.05)finishSeal()}
   D.pop=Math.min(1,D.pop+dt*4);
@@ -1223,7 +1237,9 @@ function drawDesk(){mat(0,-4,420,728);drawRobots();deskCrew();Q.forEach(o=>{o.r=
     poly([{x:r.x,y:r.y},{x:r.x,y:r.y+r.h},{x:r.x-f,y:r.y+r.h-f},{x:r.x-f,y:r.y+f}],'#D9A86C');poly([{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x+r.w+f,y:r.y+r.h-f},{x:r.x+r.w+f,y:r.y+f}],'#D9A86C')}
   X.fillStyle='#C8955A';rr(r.x-6,r.y-6,r.w+12,r.h+12,6);X.fill();X.fillStyle='#9B6838';X.fillRect(r.x,r.y,r.w,r.h);
   X.strokeStyle='rgba(0,0,0,.14)';X.lineWidth=1;for(let i=1;i<r.w/CS;i++){X.beginPath();X.moveTo(r.x+i*CS,r.y);X.lineTo(r.x+i*CS,r.y+r.h);X.stroke()}for(let j=1;j<r.h/CS;j++){X.beginPath();X.moveTo(r.x,r.y+j*CS);X.lineTo(r.x+r.w,r.y+j*CS);X.stroke()}
-  if(D.box===smallest(ORDERS[D.order.t])&&D.seal<0&&BOX[D.box].h<5)T('Perfect-fit box',BX,r.y+r.h+36,14,'rgba(255,255,255,.75)',{f:'R',st:0});
+  {const o=ORDERS[D.order.t],pay=isSp(D.order)?spPay(spTier(),false):ticketPay(D.order),nm=o.n+(D.order.rush?' · rush 3×':''),pt=fmt(pay);X.font='700 21px Rubik, sans-serif';const wn=X.measureText(nm).width,wp=X.measureText(pt).width,x0=BX-(wn+12+wp)/2;
+    T(nm,x0+wn/2,r.y-34,21,'#fff',{f:'R',st:0});T(pt,x0+wn+12+wp/2,r.y-34,21,'#7CF0B0',{f:'R',st:0});
+    const placed=D.items.filter(i=>i.placed).length;T('Box '+D.box+(D.box===smallest(o)?' · perfect fit':'')+' · '+placed+'/'+D.items.length+' packed',BX,r.y+r.h+36,14,'rgba(255,255,255,.8)',{f:'R',st:0})}
   for(const it of D.items)if(it.placed&&!(drag&&drag.it===it&&drag.moved)){const[w,h]=dims(it);drawItem(it.k,r.x+it.x*CS,r.y+it.y*CS,w*CS,h*CS,it.rot)}
   if(D.hint&&!D.hint.it.placed&&D.seal<0){const[w,h]=dims(D.hint.it);X.save();X.globalAlpha=.35*pulse();drawItem(D.hint.it.k,r.x+D.hint.x*CS,r.y+D.hint.y*CS,w*CS,h*CS,D.hint.it.rot);X.restore();
     X.strokeStyle=`rgba(255,212,71,${pulse()})`;X.lineWidth=4;X.setLineDash([8,6]);rr(r.x+D.hint.x*CS+2,r.y+D.hint.y*CS+2,w*CS-4,h*CS-4,6);X.stroke();X.setLineDash([])}
@@ -1269,13 +1285,13 @@ function draw(dt){X.setTransform(DPR,0,0,DPR,0,0);{const th=S.theme&&STORE.find(
   T('Packing desk',210,-96,36,'#fff');T('Pallet bay',730,-96,36,'#fff');
   const pal=lvl('pallet')>0;if(R.length)belt(pal?[[40,100],[470,100]]:[[40,100],[414,100]],14);belt(pal?[[150,712],[470,712],[470,100]]:[[150,712],[414,712]]);if(pal)belt([[470,165],[545,165]]);
   if(!pal){for(const y of R.length?[100,712]:[712]){X.fillStyle='#FF7A1A';rr(396,y-20,36,40,8);X.fill();X.strokeStyle='#0E2470';X.lineWidth=2.5;X.stroke()}}
-  deskTables();// a packing table beside the desk at 25, 50 and 100 packing robots (owner 2026-12-10: lanes weren't satisfying)
+  // (the packing tables beside the desk are gone: owner 2026-12-11, "random robots on the side when I zoom out")
   if(lvl('truck'))belt([[730,735],[730,766],[470,766],[470,ROW2.y+600],[430,ROW2.y+600]]);
   X.save();X.translate(ROW2.x,ROW2.y);T('Truck dock',1250,-96,36,lvl('truck')?'#fff':'rgba(255,255,255,.6)');T('Cargo port',1770,-96,36,lvl('port')?'#fff':'rgba(255,255,255,.6)');
   // only draw areas the camera can see (each area is a 420x728 mat; margins cover robot cards and animations)
   const vis=(x0,y0,x1,y1)=>x1>l&&x0<r&&y1>t&&y0<b,top2=ROW2.y-20,bot2=ROW2.y+760;
   if(vis(1480+ROW2.x,top2,2060+ROW2.x,bot2))drawPort();if(vis(960+ROW2.x,top2,1540+ROW2.x,bot2))drawTruck();X.restore();
-  if(vis(440,-20,1020,760))drawPallet();if(vis(-80,-20,500,760)){drawDesk();deskBadge();drawTask('desk');if(lvl('pallet'))hbGlow('desk',0)}
+  if(vis(440,-20,1020,760))drawPallet();if(vis(-80,-20,500,760)){drawDesk();deskBadge();drawTask('desk');mapIntroFx();if(lvl('pallet'))hbGlow('desk',0)}
   for(const c of CONV){const[x,y]=pat(c.p,c.d),s=c.size==='S'?22:c.size==='M'?30:36;kraft(x-s/2,y-s/2,s,s);c.n=c.n||++CONVN;
     if(lvl('gift')&&c.n%5===0){X.fillStyle='#E5486B';X.fillRect(x-3,y-s/2,6,s);X.fillRect(x-s/2,y-3,s,6)}else if(lvl('label')&&c.n%10===3){X.fillStyle='#E5484D';X.fillRect(x-s/2,y-s/6,s,s/3)}}
   equip('desk');
@@ -1310,11 +1326,13 @@ cv.addEventListener('pointercancel',e=>{if(TKG&&(TKG.id==null||e.pointerId===TKG
 // =====================================================================  HUD
 // the order on the desk and what it pays, the price always visible (the name shortens first)
 function setDName(n,v){const e=$('#dName');if(!e)return;if(!e.querySelector('.dn'))e.innerHTML='<span class="dn"></span><span class="dv"></span>';const a=e.querySelector('.dn'),b=e.querySelector('.dv'),vt=v>0?fmt(v):'';if(a.textContent!==n)a.textContent=n;if(b.textContent!==vt)b.textContent=vt}
-function updBar(){const dk=view==='desk';$('#barDesk').classList.toggle('on',dk);$('#barCtx').classList.toggle('on',!dk);$('.bar').hidden=false;spBuild();dockUpd();
+function deskBtnsInit(){if($('#deskBtns'))return;const d=document.createElement('div');d.id='deskBtns';$('.stage').appendChild(d);for(const id of ['hintBtn','clearBtn','boxBtn'])d.appendChild($('#'+id))}
+function updBar(){deskBtnsInit();{const has=view==='desk'&&!!D.order&&D.seal<0;$('#deskBtns').classList.toggle('on',has);$('#hintBtn').innerHTML='<b>💡</b><small>'+hintCount()+'</small>';$('#clearBtn').innerHTML='<b>↺</b><small>Clear</small>'}
+  const dk=view==='desk';$('#barDesk').classList.toggle('on',dk);$('#barCtx').classList.toggle('on',!dk);$('.bar').hidden=false;spBuild();dockUpd();
   if(view==='desk'){const has=!!D.order&&D.seal<0;$('#hintBtn').disabled=!has;$('#clearBtn').disabled=!has||!D.items.some(i=>i.placed);$('#boxBtn').disabled=!has;
     if(!D.order){setDName('No order on your desk',0);$('#dProg').textContent='New orders arrive every few seconds.';return}
     const o=ORDERS[D.order.t],pl=planFor(D.order);setDName(o.n,isSp(D.order)?spPay(spTier(),false):ticketPay(D.order));
-    $('#dProg').textContent='Box '+D.box+' · '+D.items.filter(i=>i.placed).length+'/'+D.items.length+' packed'+(D.order.rush?' · rush 3×':'')+(isSp(D.order)?(spDef(spTier()).kind==='rush'?' · ×2 within 60 s':' · special'):pl?' · '+'★'.repeat(stars(pl.fill)):' · robots learn it');$('#boxBtn').textContent='Box '+D.box}
+    $('#dProg').textContent='Box '+D.box+' · '+D.items.filter(i=>i.placed).length+'/'+D.items.length+' packed'+(D.order.rush?' · rush 3×':'')+(isSp(D.order)?(spDef(spTier()).kind==='rush'?' · ×2 within 60 s':' · special'):pl?' · '+'★'.repeat(stars(pl.fill)):' · robots learn it');$('#boxBtn').innerHTML='<b>'+D.box+'</b><small>Box</small>'}
   else ctxUpd()}
 function nearMilestone(){let best=null;for(const st of ['desk',...STAGES]){if(st!=='desk'&&!lvl(st))continue;const u=UPS.find(x=>x.id===ROB[st]),l=lvl(u.id),m=MILESTONES.find(v=>l<v);if(!m||isMaxed(u))continue;
     const c=costN(u,m-l),prev=[0,...MILESTONES].filter(v=>v<=l).pop();if(!best||c<best.c)best={t:'Goal: '+m+' '+(st==='desk'?'packing robots':CHAIN[st].bot+'s')+' ('+msGain(m)+')',gid:u.id,c,cnt:[l,m,prev]}}return best}
@@ -1335,7 +1353,8 @@ function goalBase(){const up=(id,t)=>{const u=UPS.find(x=>x.id===id);return{t,id
   if((S.lm||0)<LMS.length){const c=LMS[S.lm||0]*moveAt(),eta=S.rate>0?(c-(S.life||0))/S.rate:1e9;if(eta>300){const ms=nearMilestone();if(ms)return ms}
     return{t:'Goal: landmark '+((S.lm||0)+1)+' (+10% income)',lmk:1,c}}
   return{t:'Goal: grow big enough to move to '+cityName(cityN()+1),life:1,c:moveAt()}}
-function updGoal(){const g=goal();if(g.claim){$('#goalTxt').textContent='Next: claim +'+g.claim+'% income forever · tap';$('#goalBar').style.width='100%';$('#goal').classList.add('ready');$('#goal').classList.remove('lm');return}
+let lastGoalT='';
+function updGoal(){const g=goal();{const gt=g.t+(g.claim||'');if(gt!==lastGoalT){const was=lastGoalT;lastGoalT=gt;const gc=$('#dkGoal');if(was&&gc){gc.classList.remove('new');void gc.offsetWidth;gc.classList.add('new')}}}if(g.claim){$('#goalTxt').textContent='Next: claim +'+g.claim+'% income forever · tap';$('#goalBar').style.width='100%';$('#goal').classList.add('ready');$('#goal').classList.remove('lm');return}
   if(g.cnt){const[l,m,p]=g.cnt;$('#goalTxt').textContent='Next: '+g.t.replace(/^Goal: /,'')+' · '+l+'/'+m;$('#goalBar').style.width=clamp((l-p)/Math.max(1,m-p),0,1)*100+'%';$('#goal').classList.remove('ready','lm');return}
   const have=g.life||g.lmk?(S.life||0):S.money,ready=g.c!=null&&have>=g.c,t=g.t.replace(/^Goal: /,'');$('#goalTxt').textContent='Next: '+t+(g.c!=null?(ready?(g.life?' · +'+Math.round(repGain()*REPX*100)+'% income forever · tap':' · ready'):' · '+fmt(have)+' / '+fmt(g.c)):'');
   $('#goalBar').style.width=(g.c?clamp(have/g.c,0,1)*100:0)+'%';$('#goal').classList.toggle('ready',ready);$('#goal').classList.toggle('lm',!!(g.life||g.lmk));document.querySelectorAll('#goal i b').forEach((e,k)=>e.classList.toggle('on',(S.lm||0)>k))}
@@ -1417,7 +1436,7 @@ function openShop(tab){if(tab)shopTab=tab;if(!ADS&&shopTab==='store')shopTab='up
   q('#closeShop').addEventListener('click',()=>{el.hidden=true});el.hidden=false;refreshShop()}
 function refreshShop(){const el=$('#shop');if(el.hidden||shopTab!=='up')return;
   {const ba=el.querySelector('#buyAll');if(ba){const n=bulkUps().length;ba.textContent='Buy all affordable upgrades ('+n+')';ba.disabled=n<1}}
-  const best=bestNext();if(best)tip('bn','★ = the best buy for its price.',6);for(const u of UPS){const card=el.querySelector(`[data-card="${u.id}"]`);if(!card)continue;const l=lvl(u.id),req=u.req&&!lvl(u.req),maxed=isMaxed(u),c=cost(u),b=card.querySelector('button');
+  const best=bestNext();for(const u of UPS){const card=el.querySelector(`[data-card="${u.id}"]`);if(!card)continue;const l=lvl(u.id),req=u.req&&!lvl(u.req),maxed=isMaxed(u),c=cost(u),b=card.querySelector('button');
     {const m=MILESTONES.find(v=>l<v);card.querySelector('.lv').textContent=(best===u.id?'★ Best next · ':'')+(u.id==='cust'?S.unlocked+'/'+POOL().length+' customers':isBot(u.id)?l+' owned'+(m?' · '+msGain(m)+' at '+m:' · all milestones'):u.max>1?'level '+l+'/'+u.max:'')}card.querySelector('p').textContent=req?'Needs: '+UPS.find(x=>x.id===u.req).n:typeof u.d==='function'?u.d():u.d;
     if(isBot(u.id)&&!maxed&&!req){const n=botN(u),c2=costN(u,n);b.textContent='×'+n+' '+fmt(c2);b.disabled=S.money<c2}else{b.textContent=u.max===0?'Soon':maxed?'Done':fmt(c);b.disabled=!!(maxed||req||u.max===0||S.money<c)}}
   const sp=el.querySelector('#speed');if(sp){sp.textContent=speed+'×';el.querySelector('#snd').textContent=muted?'Off':'On';const tb=el.querySelector('#txt');if(tb)tb.textContent=txF()>=1.25?'Larger':txF()>1.1?'Large':'Normal'}}
@@ -1453,17 +1472,17 @@ function buyAll(){let n=0,spent=0;bulkQuiet=true;
   refreshShop();updBar();updGoal();save();
   if(n){SFX.cash();toast('Bought '+n+' upgrade'+(n>1?'s':'')+' for '+fmt(spent)+'.')}else toast('Nothing more to buy right now (the goal bar’s next purchase is kept in reserve).')}
 function buy(id){const u=UPS.find(x=>x.id===id),c=cost(u);if(S.money<c||isMaxed(u)||u.max===0||(u.req&&!lvl(u.req)))return;const ms0=msReached(lvl(id)),sk=Object.keys(ROB).find(k=>ROB[k]===id),sn0=sk?unitsN(sk):0;S.money-=c;S.up[id]=lvl(id)+1;
-  if(sn0&&unitsN(sk)>sn0){const n=unitsN(sk)-1;BUILT[sk+n]=performance.now();setTimeout(()=>{toast(sk==='desk'?'New packing table built! See it on the Map.':'New '+({pallet:'pallet station',truck:'loading bay',port:'crane'})[sk]+' built! '+(n+1)+' working now.',4);if(!bulkQuiet)SFX.perfect()},200);if(view===sk||view==='all')confettiRain(30)}
+  if(sn0&&sk!=='desk'&&unitsN(sk)>sn0){const n=unitsN(sk)-1;BUILT[sk+n]=performance.now();setTimeout(()=>{toast(sk==='desk'?'New packing table built! See it on the Map.':'New '+({pallet:'pallet station',truck:'loading bay',port:'crane'})[sk]+' built! '+(n+1)+' working now.',4);if(!bulkQuiet)SFX.perfect()},200);if(view===sk||view==='all')confettiRain(30)}
   if(isBot(id)&&msReached(lvl(id))>ms0){const st=Object.keys(ROB).find(k=>ROB[k]===id),nm=st==='desk'?'packing robot':CHAIN[st].bot;const mx=MSX[msReached(lvl(id))-1];if(mx>=2){SFX.perfect();toast('Milestone: '+lvl(id)+' '+nm+'s! Their speed doubled.',4,1)}confettiRain(mx>=2?50:12);mark('ms_'+id+'_'+lvl(id))}if(!bulkQuiet)SFX.cash();task('buy');if(lvl(id)===1)mark(id);if(u.eq&&lvl(id)===1){BUILT[id]=performance.now();toast(u.n+' installed: '+(typeof u.d==='function'?u.d():u.d),4);confettiRain(20)}if(STAGES.includes(id)&&lvl(id)===1){openStage(id);NEWAREA[id]=gT}
-  if(id==='robot'){syncRobots();if(lvl('robot')===1)toast('Robot hired! It repeats your best plan for each order type.');}
+  if(id==='robot'){syncRobots();if(lvl('robot')===1)0;}
   if(id==='cust'){const P0=POOL();S.unlocked=Math.min(P0.length,S.unlocked+1);if(Q.length<6)Q.push({t:P0[S.unlocked-1],rush:false});toast('New customer: '+ORDERS[P0[S.unlocked-1]].n+'. Pack it once so robots learn it.')}
   if(id==='pallet'){for(const c of CONV){const e=c.p;if(e[e.length-1][0]===414){e[e.length-1][0]=470;e.push([470,165],[545,165]);c.len=plen(e)}}}
-  if(id==='prob'&&lvl('prob')===1)toast('Palletizer hired! It stacks 12 desk boxes into each pallet.');
+  if(id==='prob'&&lvl('prob')===1)0;
   
   if(id==='tallpal'||id==='longtruck')toast(id==='tallpal'?'Taller pallets: every pallet is worth 25% more.':'Long trailers: every truck is worth 25% more.',4);
   
-  if(id==='crane'&&lvl('crane')===1)toast('Crane hired! It loads containers onto ships.');
-  if(id==='loader'&&lvl('loader')===1)toast('Forklift hired! It loads pallets into trucks.');
+  if(id==='crane'&&lvl('crane')===1)0;
+  if(id==='loader'&&lvl('loader')===1)0;
   if(!bulkQuiet){refreshShop();updBar();updGoal();save()}}
 $('#shopBtn').addEventListener('click',()=>{const s=$('#shop');if(s.hidden)openShop();else s.hidden=true});
 $('#odBtn').addEventListener('click',overdrive);$('.money').addEventListener('click',incomeCard);$('.money').setAttribute('role','button');$('.money').setAttribute('aria-label','Where your income comes from');
@@ -1487,7 +1506,7 @@ function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!docu
     syncRobots();$('#boostBtn').hidden=!lvl('robot')&&!boosted();
     const ob=$('#odBtn'),now=Date.now();ob.hidden=!R.length;ob.classList.toggle('on',odOn());ob.classList.toggle('ready',!odOn()&&now>=(S.odReady||0));
     {const t=odOn()?'3× '+Math.ceil((S.odUntil-now)/1e3)+'s':now>=(S.odReady||0)?'⚡ 3×':'⚡ '+Math.floor((S.odReady-now)/60e3)+':'+String(Math.floor((S.odReady-now)/1e3)%60).padStart(2,'0');if(ob.textContent!==t)ob.textContent=t}ob.disabled=!odOn()&&now<(S.odReady||0);
-    ensureDaily();updGoal();refreshShop();spUpd();dockUpd();if(view!=='desk')ctxUpd();vbUpd();keptUp();if(toastT<=0&&tipQ.length&&$('#start').hidden&&$('#shop').hidden&&$('#modal').hidden){const[t,d]=tipQ.shift();toast(t,d)}
+    ensureDaily();updGoal();refreshShop();spUpd();dockUpd();if(view!=='desk')ctxUpd();vbUpd();keptUp();tipGap-=.25;if(toastT<=0&&tipGap<=0&&tipQ.length&&$('#start').hidden&&$('#shop').hidden&&$('#modal').hidden){const[t,d]=tipQ.shift();toast(t,d);tipGap=45}
     if(lvl('pallet')&&robotsOn('pallet')>0&&S.tut>=2)tip('hb','The glowing area is the slowest: buy robots there first.',6);
     for(const st of ['desk',...STAGES]){const b=document.querySelector('.views button[data-v="'+st+'"]');if(b)b.classList.toggle('task',!!TK[st]||!!(TK.tune&&TK.tune.st===st))}}
   saveT+=dt;if(saveT>5){saveT=0;freeCheck();save()}}
@@ -1514,7 +1533,7 @@ function repairSave(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),num
   if(S.daily!=null&&(!obj(S.daily)||!Array.isArray(S.daily.tasks)||!S.daily.tasks.every(t=>obj(t)&&TASKS.some(x=>x.id===t.id))))delete S.daily;
   if(S.ev!=null){if(!obj(S.ev))delete S.ev;else{S.ev.r=num(S.ev.r,0);S.ev.c=num(S.ev.c,0)}}
   if(S.ads!=null&&!obj(S.ads))delete S.ads;if(S.cc!=null&&(!obj(S.cc)||!obj(S.cc.p)||!obj(S.cc.c)))delete S.cc;if(S.cc){for(const k in S.cc.p)S.cc.p[k]=Math.max(0,Math.floor(num(S.cc.p[k],0)));for(const k in S.cc.c)if(S.cc.c[k])S.cc.c[k]=1;else delete S.cc.c[k]}if(S.fb!=null&&(!obj(S.fb)||(S.fb.r!=null&&!obj(S.fb.r))||(S.fb.buy!=null&&!obj(S.fb.buy))))delete S.fb;if(S.vt!=null&&!obj(S.vt))delete S.vt;else if(S.vt)for(const k in S.vt)S.vt[k]=num(S.vt[k],0);S.shopN=Math.max(0,num(S.shopN,0));if(S.wip!=null&&!obj(S.wip))delete S.wip;if(S.iap&&S.iap.pass&&S.passUntil==null)S.passUntil=Date.now()+30*864e5;if(S.passUntil!=null)S.passUntil=num(S.passUntil,0);S.lm=Math.max(0,Math.min(3,Math.floor(num(S.lm,0))));if(S.freeGot!=null&&!obj(S.freeGot))delete S.freeGot;if(S.pendAway!=null)S.pendAway=Math.min(30*86400,Math.max(0,num(S.pendAway,0)));if(S.theme!=null&&!STORE.some(x=>x.id===S.theme))S.theme=null}
-const VERSION='2026-12-11d';
+const VERSION='2026-12-11e';
 function whatsNew(){if(TEST||S.seenVer===VERSION)return;if(S.tut<2||!$('#modal').hidden){setTimeout(whatsNew,3000);return}S.seenVer=VERSION;save();
   modal('What’s new','<ul style="margin:0 0 8px 18px;padding:0;text-align:left;line-height:1.45">'+
     '<li>Calmer: the slowest area is marked in amber and says how much it keeps up and what to hire next.</li>'+
@@ -1590,7 +1609,7 @@ function boot(data){refreshDaily();const rl=readLocal();let ls=rl.ls,rAt=rl.rAt;
   syncCustMax();syncRobots();if(!fresh)wipRestore();
   if(fresh){Q.push({t:POOL()[0],rush:false});qT=6;nextOrder()}else qT=1;
   if(!fresh){S.pendAway=(S.pendAway||0)+Math.max(0,(Date.now()-S.t)/1000);S.t=Date.now()}// the absence is claimed here and paid once, on Continue
-  const after=()=>{if(fresh)toast('Drag the glowing book into the outlined spot.',4);else{const a=S.pendAway||0;delete S.pendAway;offerOffline(a)}setTimeout(whatsNew,1500);if(!fresh&&!S.hqIntro&&cityN()>=1)setTimeout(hqIntro,9000)};
+  const after=()=>{if(fresh){S.seenVer=VERSION;S.mapIntro=1;go('all')}else{const a=S.pendAway||0;delete S.pendAway;offerOffline(a)}setTimeout(whatsNew,1500);if(!fresh&&!S.hqIntro&&cityN()>=1)setTimeout(hqIntro,9000)};
   updBar();updGoal();requestAnimationFrame(frame);if(TEST)setTimeout(selfTest,400);
   if(TEST||location.hash==='#sim')after();else{const st=$('#start'),b=$('#stGo');b.textContent=fresh?'Start':'Continue';st.hidden=false;b.addEventListener('click',()=>{st.hidden=true;after()},{once:true})}}
 // ---------- self-test (address #selftest): one check per fresh page load, results kept in sessionStorage
